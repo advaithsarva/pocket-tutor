@@ -1,0 +1,45 @@
+{
+  "name": "explain-lens",
+  "version": "1.0.0",
+  "description": "Select any text, press a hotkey, and a small box explains it in simple English. Free AI tutor for students and developers on Windows.",
+  "main": "src/main.js",
+  "scripts": {
+    "build": "node scripts/build-ui.mjs",
+    "start": "npm run build && electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "doctor": "node scripts/doctor.js",
+    "setup-visuals": "node scripts/setup-visuals.js",
+    "judge-clips": "node scripts/clip-judge.js"
+  },
+  "devDependencies": {
+    "electron": "^42.2.0",
+    "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "@astryxdesign/cli": "0.7.17",
+    "@astryxdesign/core": "0.7.17",
+    "@astryxdesign/theme-neutral": "0.7.17",
+    "@stylexjs/stylex": "0.19.2",
+    "katex": "0.19.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "license": "MIT",
+  "keywords": [
+    "explain",
+    "ai-tutor",
+    "study-tool",
+    "students",
+    "learning",
+    "code-explainer",
+    "vscode",
+    "electron",
+    "windows",
+    "llm",
+    "math",
+    "nemotron"
+  ],
+  "engines": {
+    "node": ">=24"
+  }
+}

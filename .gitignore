@@ -1,0 +1,8 @@
+node_modules/
+*.log
+.env
+config.json
+src/ui/dist/
+node_modules/.cache/
+.venv/
+__pycache__/

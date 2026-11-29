@@ -1,0 +1,37 @@
+{
+  "name": "lens",
+  "like": "neutral",
+  "mode": "dark-only",
+  "settings": [
+    {
+      "thing": "--color-background-body",
+      "value": "#000000",
+      "source": "token"
+    },
+    {
+      "thing": "background-color",
+      "value": "#000000",
+      "source": "property",
+      "on": "app-shell"
+    },
+    {
+      "thing": "background-color",
+      "value": "#000000",
+      "source": "property",
+      "on": "layout-content"
+    },
+    {
+      "thing": "--color-text-primary",
+      "value": "#ffffff",
+      "source": "token",
+      "mode": "dark"
+    },
+    {
+      "thing": "accent",
+      "value": "#ffffff",
+      "source": "dial"
+    }
+  ],
+  "lifted": [],
+  "palette": "c2394835a2611a7e0eb0326af9670670e73b4f51e064ea5f2f52c71793d4c4f5"
+}

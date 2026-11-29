@@ -1,0 +1,11 @@
+{
+  "hotkey": "CommandOrControl+Shift+Space",
+  "provider": "vercel",
+  "model": "nvidia/nemotron-3.5-lightning-free",
+  "plan_model": "nvidia/nemotron-3.5-lightning-free",
+  "roots": ["C:\\Projects"],
+  "max_snippets": 6,
+  "web_results": 5,
+  "visuals": true,
+  "remember": true
+}

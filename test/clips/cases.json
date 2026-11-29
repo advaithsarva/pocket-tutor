@@ -1,0 +1,202 @@
+[
+  {
+    "name": "flops-per-layer",
+    "why": "the 2026-11-24 screenshot: the old clip invented 4·L·d·(d+L) in Consolas for this selection",
+    "selection": "Forward pass requires O(N_L(Ld^2 + L^2 d)) FLOPs",
+    "spec": {
+      "title": "Cost of one forward pass",
+      "formula": "\\mathcal{O}(N_L(L d^2 + L^2 d))",
+      "parts": [
+        {
+          "tex": "N_L",
+          "note": "the same work, once per layer"
+        },
+        {
+          "tex": "L d^2",
+          "note": "each token's own work: projections and FFN"
+        },
+        {
+          "tex": "L^2 d",
+          "note": "every token looks at every other token"
+        }
+      ],
+      "takeaway": "Double the input length: the L²d part grows four times"
+    },
+    "expect": {
+      "colours": 3,
+      "takeaway": true
+    }
+  },
+  {
+    "name": "attention",
+    "why": "a fraction with a root and a transpose; parts are whole groups",
+    "selection": "Attention(Q, K, V) = softmax(QK^T / sqrt(d_k)) V",
+    "spec": {
+      "title": "Scaled dot-product attention",
+      "formula": "\\mathrm{softmax}(\\frac{QK^\\top}{\\sqrt{d_k}})V",
+      "parts": [
+        {
+          "tex": "\\frac{QK^\\top}{\\sqrt{d_k}}",
+          "note": "how well each query matches each key"
+        },
+        {
+          "tex": "\\mathrm{softmax}",
+          "note": "scores become weights that add up to 1"
+        },
+        {
+          "tex": "V",
+          "note": "mix the values using those weights"
+        }
+      ],
+      "takeaway": "Each token takes a weighted average of all values"
+    },
+    "expect": {
+      "colours": 3,
+      "takeaway": true
+    }
+  },
+  {
+    "name": "rmsnorm-tall",
+    "why": "tall nested formula: height-limited, must stay inside the frame",
+    "selection": "y = x / sqrt(mean(x^2) + eps) * g",
+    "spec": {
+      "title": "RMSNorm",
+      "formula": "y = \\frac{x}{\\sqrt{\\frac{1}{d}\\sum_{i=1}^{d} x_i^2 + \\epsilon}} \\cdot g",
+      "parts": [
+        {
+          "tex": "\\frac{x}{\\sqrt{\\frac{1}{d}\\sum_{i=1}^{d} x_i^2 + \\epsilon}}",
+          "note": "divide by the root mean square"
+        },
+        {
+          "tex": "g",
+          "note": "a learned scale for each feature"
+        }
+      ],
+      "takeaway": "Every vector comes out with about the same size"
+    },
+    "expect": {
+      "colours": 2,
+      "takeaway": true
+    }
+  },
+  {
+    "name": "chinchilla-long",
+    "why": "a long formula with many pieces: width-limited",
+    "selection": "L(N, D) = E + A / N^alpha + B / D^beta",
+    "spec": {
+      "title": "How loss falls with scale",
+      "formula": "L(N, D) = E + \\frac{A}{N^{\\alpha}} + \\frac{B}{D^{\\beta}}",
+      "parts": [
+        {
+          "tex": "E",
+          "note": "the loss no model can beat"
+        },
+        {
+          "tex": "\\frac{A}{N^{\\alpha}}",
+          "note": "shrinks as the model grows"
+        },
+        {
+          "tex": "\\frac{B}{D^{\\beta}}",
+          "note": "shrinks as the data grows"
+        }
+      ],
+      "takeaway": "Grow parameters and data together"
+    },
+    "expect": {
+      "colours": 3,
+      "takeaway": true
+    }
+  },
+  {
+    "name": "short",
+    "why": "a tiny formula must still fill the frame",
+    "selection": "E = mc^2",
+    "spec": {
+      "title": "Mass and energy",
+      "formula": "E = mc^2",
+      "parts": [
+        {
+          "tex": "m",
+          "note": "the mass"
+        },
+        {
+          "tex": "c^2",
+          "note": "the speed of light, squared"
+        }
+      ],
+      "takeaway": "A little mass holds a lot of energy"
+    },
+    "expect": {
+      "colours": 2,
+      "takeaway": true
+    }
+  },
+  {
+    "name": "unknown-command-fallback",
+    "why": "mathtext cannot read softmax: the scene repairs it to mathrm{softmax} and still typesets; checkSpec flags it first so the model is asked to fix it",
+    "selection": "softmax(x_i) = e^{x_i} / sum_j e^{x_j}",
+    "spec": {
+      "title": "Softmax",
+      "formula": "\\softmax(x_i) = \\frac{e^{x_i}}{\\sum_j e^{x_j}}",
+      "parts": [
+        {
+          "tex": "\\softmax",
+          "note": "turns scores into weights"
+        }
+      ],
+      "takeaway": ""
+    },
+    "expect": {
+      "colours": 0,
+      "takeaway": false
+    }
+  },
+  {
+    "name": "flops-gemm-live",
+    "why": "a real Nemotron reply (2026-11-24) for the screenshot line: the F_FFN subscript normalised to F_{mathrm{FFN}}, three wide parts",
+    "selection": "Forward pass requires O(N_L(Ld^2 + L^2 d)) FLOPs; exact dominant dense matrix-multiply (GEMM) FLOPs per layer are 8Ld^2 + 4L^2 d + 2F_FFN(L, d).",
+    "spec": {
+      "title": "Transformer FLOPs",
+      "formula": "8Ld^2 + 4L^2 d + 2F_{\\mathrm{FFN}}(L, d)",
+      "parts": [
+        {
+          "tex": "8Ld^2",
+          "note": "projections and feed-forward per token"
+        },
+        {
+          "tex": "4L^2 d",
+          "note": "attention: every token looks at every other token"
+        },
+        {
+          "tex": "2F_{\\mathrm{FFN}}(L, d)",
+          "note": "feed-forward network cost per layer"
+        }
+      ],
+      "takeaway": "FLOPs grow quadratically with sequence length"
+    },
+    "expect": {
+      "colours": 3,
+      "takeaway": true
+    }
+  },
+  {
+    "name": "rmsnorm-live",
+    "why": "a real Nemotron reply after one retry: plain-text math repaired to LaTeX (sqrt, mean, eps, *)",
+    "selection": "y = x / sqrt(mean(x^2) + eps) * g",
+    "spec": {
+      "title": "RMSNorm",
+      "formula": "y = x / \\sqrt{\\mathrm{mean}(x^2) + \\epsilon} \\cdot g",
+      "parts": [
+        {
+          "tex": "\\cdot g",
+          "note": "learned scale to restore capacity"
+        }
+      ],
+      "takeaway": "Each vector keeps its direction but has consistent magnitude"
+    },
+    "expect": {
+      "colours": 1,
+      "takeaway": true
+    }
+  }
+]
