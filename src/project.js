@@ -40,7 +40,7 @@ function parseWindow(app, title) {
   }
   if (TERMINALS.has(a)) return { kind: 'terminal', app: a, label: t || a }
   const browser = /^(chrome|msedge|brave|firefox|opera|vivaldi|arc)$/.test(a)
-  const page = t.replace(/\s+[-–—]\s+(Google Chrome|Microsoft​?\s*Edge|Brave|Mozilla Firefox|Opera|Vivaldi)$/i, '')
+  const page = t.replace(/\s+[-–—]\s+(Google Chrome|Microsoft\u200b?\s*Edge|Brave|Mozilla Firefox|Opera|Vivaldi)$/i, '')
   return { kind: browser ? 'browser' : 'app', app: a, label: page || a }
 }
 
