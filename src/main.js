@@ -84,6 +84,42 @@ function selfTest(out) {
       fs.writeFileSync(out, (await popup.webContents.capturePage()).toPNG())
       return app.exit(0)
     }
+    // POCKET_TUTOR_SELFTEST_SHAKE=1: stream a long answer into the detail window in small chunks and measure, after
+    // every chunk, whether any block that was already on screen moved or vanished. Appending text must never do that.
+    if (process.env.POCKET_TUTOR_SELFTEST_SHAKE) {
+      last = { id: 1, selection: 'RMSNorm', where: {}, plan: { concept: 'RMSNorm', related: ['LayerNorm'] }, snippets: [], web: [], notes: [], video: null, detail: '' }
+      await createDetail()
+      detail.show()
+      sendDetail({ id: 1, phase: 'start', title: 'RMSNorm', snippets: [], web: [], related: ['LayerNorm'], notes: [], video: null })
+      const para = 'RMSNorm keeps the numbers in a layer at a steady size, so training stays stable and the next layer sees values it can use. '
+      const doc = ['## What it is', para.repeat(3), '## How it works', '1. Square every number in the vector.\n2. Average the squares.\n3. Take the square root and divide.',
+        '```python\nclass RMSNorm(nn.Module):\n    def forward(self, x):\n        return x / x.pow(2).mean(-1, keepdim=True).sqrt()\n```',
+        'The scale is $\gamma \cdot \frac{x}{\sqrt{\frac{1}{d}\sum_i x_i^2}}$ for each vector.', '$$y = \frac{x}{\text{RMS}(x)} \cdot g$$',
+        '## Why it matters', para.repeat(6), '## Example', para.repeat(4)].join('\n\n')
+      const probe = `(() => [...document.querySelectorAll('h1,h2,h3,p,li,pre')].map((e) => [(e.textContent || '').trim().slice(0, 24), Math.round(e.getBoundingClientRect().top + window.scrollY)]))()`
+      let prev = [], moved = 0, vanished = 0, frames = 0, shrank = 0, lastH = 0
+      const lines = []
+      for (let i = 40; i <= doc.length + 40; i += 40) {
+        sendDetail({ id: 1, phase: 'answer', text: model.fixHeadings(doc.slice(0, i)) })
+        await new Promise((r) => setTimeout(r, 140))
+        const now = await detail.webContents.executeJavaScript(probe)
+        frames++
+        // the page must only grow while text is added: a shrink means something was drawn one way, then redrawn
+        const h = await detail.webContents.executeJavaScript('document.documentElement.scrollHeight')
+        if (h < lastH - 2) { shrank++; lines.push(`frame ${frames}: page got shorter ${lastH} -> ${h}`) }
+        lastH = h
+        // every block but the newest one was complete before this chunk: it must still be there, in the same place
+        for (let k = 0; k < prev.length - 1; k++) {
+          if (!now[k] || now[k][0] !== prev[k][0]) { vanished++; lines.push(`frame ${frames}: block ${k} "${prev[k][0]}" changed or vanished`); break }
+          if (now[k][1] !== prev[k][1]) { moved++; lines.push(`frame ${frames}: block ${k} "${prev[k][0]}" moved ${prev[k][1]} -> ${now[k][1]}`) }
+        }
+        prev = now
+      }
+      sendDetail({ id: 1, phase: 'answer', text: model.fixHeadings(doc), done: true })
+      log(`shake test: ${frames} frames, ${moved} moves of earlier blocks, ${vanished} vanished or rewritten blocks, ${shrank} times the page got shorter`)
+      for (const l of lines.slice(0, 12)) log('  ', l)
+      return app.exit(moved || vanished || shrank ? 1 : 0)
+    }
     send('state', { id: 1, phase: 'start' })
     send('state', { id: 1, phase: 'sources', snippets: [{ file: 'src/model/norm.py', line: 7 }] })
     send('state', { id: 1, phase: 'answer', text: '**RMSNorm** keeps the numbers in a layer at a steady size. It divides each vector by its average size, the *root mean square*, so the $L^2 d$ attention cost is untouched.\n\n$$y = \\frac{x}{\\sqrt{\\mathrm{mean}(x^2) + \\epsilon}} \\cdot g$$\n\nIn your code, `src/model/norm.py:7` defines it as a small module with one learned scale $g$.' })
