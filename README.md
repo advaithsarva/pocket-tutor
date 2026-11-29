@@ -1,142 +1,161 @@
-# Explain Lens: select any text, get a simple explanation (free AI study tool for Windows and VS Code)
+# Explain Lens
 
-**Explain Lens is a free desktop tool that explains whatever you select.** Highlight a word, a line of code, an error message or a formula in VS Code, your browser, a PDF or any Windows app, press **Ctrl+Shift+Space**, and a small black box opens at your cursor with a short answer in plain English. Built for students, self-learners and developers who keep hitting words they do not understand.
+Select text in any Windows app, press **Ctrl+Shift+Space**, and a small box opens at your cursor with a short explanation in plain English. It works on a word in a PDF, an error message in a terminal, a line of code in VS Code, a formula on a lecture slide: anything you can select and copy.
 
-> Keywords: explain selected text, AI tutor, study helper, ELI5, code explainer, VS Code extension alternative, explain error messages, math formula animation, free LLM, Nemotron, Windows desktop app, Electron.
+It talks to any OpenAI-compatible model: OpenAI, OpenRouter, a free Nemotron key from Vercel, or a model on your own machine through Ollama (no key, and nothing leaves your laptop). There is also a terminal command, `explain-lens explain`, that works on macOS and Linux too.
 
-## Why people use it
+## Install
 
-- **No tab switching.** Select, press the hotkey, read. The answer shows up where you are looking.
-- **Explains *your* code.** In VS Code, Cursor, Windsurf and VSCodium it searches your project (and your notes) and points to `path:line`.
-- **Plain English.** Short sentences, everyday words, a tiny example. Not a wall of jargon.
-- **Ask again if you did not get it.** A follow-up line under every answer: type a question, or press Enter on an empty line for "explain it simpler".
-- **Go deeper with one click.** "Explain in detail" writes a 1,200 to 2,000 word lesson with an analogy, the maths worked with small numbers, a commented example, a comparison table and practice questions.
-- **Maths that moves.** For formulas it builds a short animation, piece by piece, in the style of a maths video.
-- **Remembers what you learned.** It keeps a small local graph of ideas you looked up, so the next answer builds on the last.
-- **Free to run.** The default model is free through Vercel AI Gateway. Bring your own key, or use Gemini, Groq or any OpenAI-compatible endpoint.
-- **Private by design.** Keys, tokens and emails are masked before anything leaves your laptop. Password managers and private windows are never read. See [Privacy](#privacy).
+You need [Node.js 24 or newer](https://nodejs.org). The tray app needs Windows 10 or 11.
 
-## What it looks like
+```powershell
+npm install -g explain-lens
+explain-lens doctor     # checks your model, web search and git
+explain-lens            # starts the tray app
+```
 
-A small landscape box with the explanation and four things you can do: ask a follow-up, explain in detail, minimize to a small "0", or close with Esc. It never shows search results, sources or model names.
-
-## Quick start (Windows 10 or 11)
-
-You need [Node.js 24+](https://nodejs.org) and [git](https://git-scm.com). Python 3.12 is only needed for the math animations.
+Or run it from a clone:
 
 ```powershell
 git clone https://github.com/advaithsarva/explain-lens.git
 cd explain-lens
 npm install
-npm run setup-visuals   # optional, once: math animations (ManimGL and ffmpeg)
-npm run doctor          # checks your key, model, web search, math clips and git
-npm start               # builds the box and runs in the system tray
+npm start
 ```
 
-Then select some text anywhere and press **Ctrl+Shift+Space**.
+The package installs Electron, so the first install downloads about 100 MB.
 
-**You need one free key.** The default model is NVIDIA's Nemotron 3.5 Lightning, free through Vercel's AI Gateway as `nvidia/nemotron-3.5-lightning-free`:
+## Pick a model
 
-1. Sign in at [vercel.com](https://vercel.com), open **AI Gateway, then API Keys**, and create a key.
-2. Save it as a user environment variable and restart the terminal:
-   ```powershell
-   setx AI_GATEWAY_API_KEY "your-key"
-   ```
-   or put `"vercel_api_key": "your-key"` in `%USERPROFILE%\.explain-lens\config.json`.
+Set one of these, then run `explain-lens doctor`. Use `setx` if you want a variable to survive a restart.
 
-Your key stays on your machine. This repository contains no keys.
+| You have | Set |
+|---|---|
+| An OpenAI key | `OPENAI_API_KEY` (default model `gpt-4o-mini`) |
+| An OpenRouter key | `OPENROUTER_API_KEY` |
+| A free Vercel AI Gateway key | `AI_GATEWAY_API_KEY` (Nemotron 3.5 Lightning) |
+| A Gemini or Groq key | `GEMINI_API_KEY` or `GROQ_API_KEY` |
+| Ollama or LM Studio on this machine | `EXPLAIN_LENS_BASE_URL=http://localhost:11434/v1` and `EXPLAIN_LENS_MODEL=llama3.2`. No key needed. |
+| Any other OpenAI-compatible server | `EXPLAIN_LENS_BASE_URL`, `EXPLAIN_LENS_MODEL`, and `EXPLAIN_LENS_LLM_KEY` (or `OPENAI_API_KEY`) |
 
-## How an explanation is made
+`EXPLAIN_LENS_MODEL` changes the model for any provider. If you name no provider, the first key found wins, in the order of the table. Some newer OpenAI models reject `max_tokens` or a custom `temperature`. Explain Lens reads the error, drops that setting and retries, so there is nothing to configure.
 
+The free Nemotron model is served through NVIDIA, which [may keep prompts and replies to improve its models](https://vercel.com/ai-gateway/models/nemotron-3.5-lightning-free). That includes your selection and any code snippets sent with it. Use your own key or a local model for private work.
+
+## Use it
+
+1. Select text anywhere.
+2. Press **Ctrl+Shift+Space**.
+3. Read the answer. The box keeps the size it opened at, and a long answer scrolls.
+
+The box has four controls:
+
+- **The text line at the bottom** is for questions. If the answer didn't make sense, type what confuses you and press Enter. An empty Enter asks for the same thing again, simpler. It remembers your last four questions about that lookup.
+- **Explain in detail** opens a larger window with a full lesson of 1,200 to 2,000 words: an analogy, the steps, the maths with small numbers, a commented example, a comparison table and a few practice questions. It also lists the code it found and links to read more.
+- **Minimize** shrinks the box to a small "0". Click it to bring the box back.
+- **Close**, or press Esc.
+
+From a terminal, on any system:
+
+```bash
+explain-lens explain "what is a mutex"
+echo "KeyError: 'user_id'" | explain-lens explain
 ```
-select text, press Ctrl+Shift+Space
-   |- which window are you in?   VS Code: the project folder and file, from the title
-   |- copy the selection          your clipboard is put back afterwards
-   |- code     git grep in that project and its notes, with file:line
-   |- graph    what your earlier lookups taught
-   |- web      short prose selections only (not code): DuckDuckGo, no key needed
-   |- answer   all of it combined into one explanation, streamed into the box
-   |- remember the idea and where it was found go into the local graph
-   `- math     only for formulas: a short animation
+
+## Code, notes and earlier lookups
+
+When you select text in VS Code, Cursor, Windsurf or VSCodium, Explain Lens finds the project from the window title and searches it with `git grep`. That includes Markdown notes and files you haven't committed. It tells the model where your code uses the idea and points to `path:line`, which opens in the editor. In any other app it skips the code search.
+
+It also keeps a small graph of what you looked up before (idea names, one-sentence summaries, file paths), so a later answer can build on an earlier one. The graph lives in `%USERPROFILE%\.explain-lens\graph.json`. Choose **Forget saved context** in the tray menu to delete it.
+
+## Math animations with ManimGL
+
+For a formula, Explain Lens can draw a short animation: the formula is typeset, built piece by piece, and each part gets a colour and a plain-English note. It uses [ManimGL](https://github.com/3b1b/manim), the animation engine Grant Sanderson (3Blue1Brown) wrote for his videos. It is MIT licensed, and it is not the separate Manim Community Edition.
+
+The animation is off until you install it, because it needs Python 3.12 and a few hundred MB of packages:
+
+```powershell
+explain-lens setup-visuals
 ```
 
-## Frequently asked questions
-
-**How do I explain selected text without leaving what I am doing?** Select it, press Ctrl+Shift+Space. The box opens at your cursor.
-
-**Is Explain Lens free?** The app is open source (MIT). The default AI model is free through Vercel AI Gateway; free tiers have rate limits.
-
-**Does it work in the browser, PDFs and other apps?** Yes, in any Windows app where you can select and copy text. Code-aware answers need VS Code, Cursor, Windsurf or VSCodium.
-
-**Does it send my code to the cloud?** Only the selection and a few nearby snippets, with secrets masked, go to the model you configured. Nothing is sent until you press the hotkey. See [Privacy](#privacy).
-
-**Can I use my own model?** Yes. Set `base_url`, `model` and `llm_api_key` for any OpenAI-compatible endpoint, or use a Gemini or Groq key.
-
-**Does it work on macOS or Linux?** Not yet. The window and clipboard helper uses Windows APIs.
-
-**The hotkey does nothing.** Another app may own it. The tray tooltip says so; set a different `hotkey` and choose Reload settings.
-
-## Settings
-
-`%USERPROFILE%\.explain-lens\config.json`. Every field is optional. See `config.example.json`.
-
-| Key | Default | Meaning |
-|---|---|---|
-| `hotkey` | `CommandOrControl+Shift+Space` | Any [Electron accelerator](https://www.electronjs.org/docs/latest/api/accelerator) |
-| `provider` | `vercel` (`gemini` or `groq` when only that key is set) | Picks `base_url` and the models below |
-| `base_url` | `https://ai-gateway.vercel.sh/v1` | Any OpenAI-compatible endpoint (with `llm_api_key`) |
-| `model`, `plan_model` | `nvidia/nemotron-3.5-lightning-free` | The model that writes the answer, and the one that plans and writes the clip spec |
-| `visuals` | `true` | Math clips with ManimGL |
-| `remember` | `true` | Keep the context graph |
-| `roots` | `["C:\\Projects"]` | Folders searched (3 levels deep) for the project named in the editor's title |
-| `max_snippets`, `web_results` | 6, 5 | How much context goes to the model |
-
-After editing, choose **Reload settings** in the tray menu.
-
-## Which code it reads
-
-Only when you select from a code editor (VS Code, Cursor, Windsurf, VSCodium). The title bar names the project folder; Explain Lens finds its path in the editor's recent-folders list, or else by searching `roots`. It then runs `git grep` there, including files you haven't committed yet but not git-ignored ones, and inside each git submodule (so a selection in a monorepo finds the files of each submodule). Notes and Markdown count, not just code. For a folder that isn't a git repo, it walks a limited number of files instead. `path:line` in an answer opens that line in VS Code.
+After that, it runs when the model decides the selection is a formula or an equation. Ordinary words and code never trigger it. The model only fills in a small JSON description (formula, parts, notes), and one fixed scene file, `scripts/visual_scene.py`, draws it, so nothing the model writes is run as code. The rules a clip must meet are in [docs/CLIP_RULES.md](docs/CLIP_RULES.md).
 
 ## Privacy
 
-- It reads nothing until you press the hotkey, and then only the selection and the window's title.
-- It refuses password managers (1Password, Bitwarden, KeePass and others) and private or incognito browser windows. In those it doesn't even copy.
-- Before anything leaves the laptop, keys, tokens, passwords, emails and private keys are masked, in the selection and the code snippets. Secret files (`.env`, `*.pem`, `id_rsa`, `credentials.json` and similar) are never searched.
-- **What is sent:** to the model, the selection, the window title, at most 6 snippets of ±3 lines (±10 for the line you selected) and a few lines from the graph. To DuckDuckGo (or Brave): for a short prose selection (25 words or fewer, not code), its first 10 words. Code selections are never sent to the web.
-- **What is stored:** only the context graph (`graph.json`): idea names, one-sentence summaries, and file paths with line numbers. No code and no selections.
-- **The math clip:** the model fills in a small JSON spec (formula, parts, notes). One fixed ManimGL scene (`scripts/visual_scene.py`) draws it, so nothing the model writes ever runs as code.
+- Nothing is read until you press the hotkey. Then it copies the selection and reads the window title.
+- Password managers and private browser windows are skipped, and nothing is copied from them.
+- Keys, tokens, passwords, private keys and email addresses are masked in the selection and in code snippets before they leave your computer. Files such as `.env`, `*.pem` and `id_rsa` are never searched.
+- The model receives the selection, the window title, up to six code snippets and a few lines from your graph. For a short prose selection (25 words or fewer, not code), the first ten words also go to DuckDuckGo, or to the search engine you chose.
+- Your clipboard is restored after each copy.
+- API keys stay on your machine, in environment variables or in `%USERPROFILE%\.explain-lens\config.json`.
 
-## Good to know
+## Settings
 
-- **VS Code with nothing selected:** Ctrl+C copies the whole current line, so Explain Lens explains that line.
-- **Terminals:** Explain Lens presses Ctrl+Shift+C there, because Ctrl+C would stop the running program.
-- **Hotkey already taken:** the tray tooltip says so. Set another `hotkey` and reload.
-- **Math is typeset** with KaTeX in the answer, and a short animation is made for formulas.
+Everything is optional. The file is `%USERPROFILE%\.explain-lens\config.json` (see `config.example.json`):
+
+| Key | Default | What it does |
+|---|---|---|
+| `hotkey` | `CommandOrControl+Shift+Space` | Any [Electron accelerator](https://www.electronjs.org/docs/latest/api/accelerator) |
+| `provider` | the first key found | `vercel`, `openai`, `openrouter`, `gemini`, `groq`, `ollama` or `custom` |
+| `base_url`, `model`, `plan_model` | from the provider | Any OpenAI-compatible server. `plan_model` does the small planning step and can be a cheaper model. |
+| `roots` | `["C:\\Projects"]` | Folders searched for the project named in the editor's title |
+| `max_snippets`, `web_results` | 6, 5 | How much context goes to the model |
+| `search_engine` | `brave` if a key is set, else `searxng` if a URL is set, else `duckduckgo` | Where web context comes from. See below. |
+| `visuals` | `true` | Math animations, once ManimGL is installed |
+| `remember` | `true` | Keep the graph of earlier lookups |
+
+Choose **Reload settings** in the tray menu after editing.
+
+### Web search engines
+
+Web results only feed the answer, and only for short prose selections. Code is never sent to a search engine. Pick one:
+
+| Engine | Set | Notes |
+|---|---|---|
+| DuckDuckGo | nothing | The default. No key. |
+| Brave | `BRAVE_API_KEY` | Has a free tier. |
+| SearXNG | `SEARXNG_URL` | Your own instance, with `json` listed under `search.formats` in its settings. |
+
+Set `search_engine` (or `EXPLAIN_LENS_SEARCH`) to choose one explicitly. If the chosen engine fails, for example a wrong key or a used-up quota, that lookup falls back to DuckDuckGo.
+
+## Frequently asked questions
+
+**Does it only work in VS Code?** No. It works in any app where you can select text and copy it. VS Code, Cursor, Windsurf and VSCodium also get answers that refer to your own project.
+
+**Can I use a local model?** Yes. Start Ollama, set `EXPLAIN_LENS_BASE_URL=http://localhost:11434/v1`, and set `EXPLAIN_LENS_MODEL` to a model you have pulled. No key is needed.
+
+**Does it run on macOS or Linux?** The tray app does not yet, because it uses Windows calls to find the active window and copy the selection. `explain-lens explain` runs anywhere Node runs.
+
+**The hotkey does nothing.** Another app may already use it. The tray tooltip says so. Set a different `hotkey` and choose **Reload settings**.
+
+**It says no model is set up.** Run `explain-lens doctor`. It names what is missing.
+
+**Why are there no math animations?** Either you haven't run `explain-lens setup-visuals`, or the selection wasn't a formula. `explain-lens doctor` reports whether ManimGL is installed.
 
 ## Develop
 
 ```powershell
-npm test           # unit tests for the pure parts (no keys, no network)
-npm run build      # bundles the box into src/ui/dist/ (npm start does this first)
-$env:EXPLAIN_LENS_SELFTEST="$env:TEMP\box.png"; npx electron .   # renders a sample into the box and saves a screenshot
+npm test                    # unit tests and a fake OpenAI-compatible server; no key or network
+npm run build               # bundles the box into src/ui/dist
+npm run judge-clips         # measures rendered math clips (needs ManimGL)
+$env:EXPLAIN_LENS_SELFTEST="$env:TEMP\box.png"; npx electron .   # renders a sample box to a PNG
 ```
-
-The box is built with [Astryx](https://www.npmjs.com/package/@astryxdesign/core) components on a black theme, `lens`, made with the Astryx theme editor (`themes/lens/`). To change the look, use `npx astryx experimental theme editor set lens …`, not CSS.
 
 | File | Job |
 |---|---|
-| `src/main.js` | Hotkey, clipboard, the explain pipeline, the box (fit, minimize, close) and tray |
-| `src/helper.ps1` + `src/native.js` | A long-running PowerShell helper: which window is in front; press Ctrl+C after you let go of the hotkey |
-| `src/project.js` | Window title → project folder → `git grep` snippets |
-| `src/graph.js` | The context graph: remember a lookup, recall what's related |
-| `src/search.js` | DuckDuckGo (or Brave) web results, with the off-topic ones dropped |
-| `src/model.js` | Quick plan (no model), plan, answer, detail and formula prompts, OpenAI-compatible streaming, retries |
-| `src/visual.js` + `scripts/visual_scene.py` | The math clip: clean the spec, render it with ManimGL |
-| `src/config.js` | Settings and keys; Vercel, Gemini and Groq presets |
+| `bin/explain-lens.js` | The command line |
+| `src/main.js` | Hotkey, clipboard, the explain pipeline, the box and the tray |
+| `src/helper.ps1`, `src/native.js` | A PowerShell helper that finds the active window and presses Ctrl+C |
+| `src/model.js` | Prompts and an OpenAI-compatible streaming client that adapts to each server |
+| `src/config.js` | Provider presets, keys and settings |
+| `src/project.js`, `src/graph.js`, `src/search.js` | Code search, the graph of earlier lookups, web search |
 | `src/privacy.js` | Blocked apps, secret files, masking |
-| `src/ui/app.jsx`, `src/ui/state.js` | The box in Astryx components; what it shows, built from each phase (tested) |
-| `themes/lens/`, `src/themes/lens/` | The black theme: editor settings, and the copy the app imports |
-| `scripts/doctor.js`, `scripts/setup-visuals.js`, `scripts/build-ui.mjs` | Setup checks; the ManimGL install; the box build |
+| `src/visual.js`, `scripts/visual_scene.py` | Math animations with ManimGL |
+| `src/ui/` | The box, built with Astryx components |
+
+## Credits
+
+[ManimGL](https://github.com/3b1b/manim) for the math animations, [KaTeX](https://katex.org) for typesetting, [Astryx](https://www.npmjs.com/package/@astryxdesign/core) for the interface, [Electron](https://www.electronjs.org) for the window.
 
 ## License
 

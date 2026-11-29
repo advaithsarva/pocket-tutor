@@ -4,14 +4,14 @@
 // The model only fills a small JSON spec; scripts/visual_scene.py is the one fixed scene that draws it, so
 // nothing the model writes is ever run as code. The rules a spec must meet are in docs/CLIP_RULES.md:
 // checkSpec enforces R1-R4 and R7 here, scripts/clip-judge.js measures R3 and R5-R8 on rendered frames.
-// Needs `npm run setup-visuals` once (a .venv with manimgl, matplotlib and ffmpeg).
+// Needs `explain-lens setup-visuals` once (a Python venv in the settings folder with manimgl, matplotlib and ffmpeg).
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
 const { spawn } = require('child_process')
 
 const ROOT = path.join(__dirname, '..')
-const VENV = path.join(ROOT, '.venv', 'Scripts')
+const VENV = path.join(require('./config').HOME, 'venv', 'Scripts')   // not inside the package: a global npm install may be read-only
 const SCENE = path.join(ROOT, 'scripts', 'visual_scene.py')
 
 // R2: the LaTeX commands matplotlib's mathtext (STIX) typesets, measured 2026-11-24 by rendering each one.

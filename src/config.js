@@ -17,6 +17,10 @@ const PROVIDERS = {
   // the plan is only a search query, so the fast lite model does it; Hydrogen writes the answer
   gemini: { base_url: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-4-hydrogen', plan_model: 'gemini-flash-lite-latest', fallback_model: 'gemini-flash-lite-latest' },
   groq: { base_url: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-120b', plan_model: 'openai/gpt-oss-20b', fallback_model: null },
+  // Any OpenAI-compatible server works through these presets or through base_url + llm_api_key. Change `model` freely.
+  openai: { base_url: 'https://api.openai.com/v1', model: 'gpt-4o-mini', plan_model: 'gpt-4o-mini', fallback_model: null },
+  openrouter: { base_url: 'https://openrouter.ai/api/v1', model: 'openai/gpt-4o-mini', plan_model: 'openai/gpt-4o-mini', fallback_model: null },
+  ollama: { base_url: 'http://localhost:11434/v1', model: 'llama3.2', plan_model: 'llama3.2', fallback_model: null },   // local, no key
 }
 
 const DEFAULTS = {
@@ -28,22 +32,41 @@ const DEFAULTS = {
   browser: null,                       // path to chrome.exe; found automatically when null
   max_snippets: 6,
   web_results: 5,
-  visuals: true,                       // for math only: a short ManimGL clip of the formula (npm run setup-visuals)
+  visuals: true,                       // for math only: a short ManimGL clip of the formula (explain-lens setup-visuals)
   remember: true,                      // keep the context graph in ~/.explain-lens/graph.json
 }
 
+// A server on this machine needs no key (Ollama, LM Studio, llama.cpp, vLLM).
+const isLocal = (url) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(String(url || ''))
+
 // file settings + environment → the settings the app uses. Pure, so tests can pass their own env.
+// Provider order when none is named: your own endpoint (EXPLAIN_LENS_BASE_URL or OPENAI_BASE_URL), then the
+// first key found: Vercel, OpenAI, OpenRouter, Gemini, Groq.
 function resolve(file = {}, env = {}) {
-  const vercel = file.vercel_api_key || env.AI_GATEWAY_API_KEY || ''
-  const gemini = file.gemini_api_key || env.GEMINI_API_KEY || env.GOOGLE_API_KEY || ''
-  const groq = file.groq_api_key || env.GROQ_API_KEY || ''
+  const keys = {
+    vercel: file.vercel_api_key || env.AI_GATEWAY_API_KEY || '',
+    openai: file.openai_api_key || env.OPENAI_API_KEY || '',
+    openrouter: file.openrouter_api_key || env.OPENROUTER_API_KEY || '',
+    gemini: file.gemini_api_key || env.GEMINI_API_KEY || env.GOOGLE_API_KEY || '',
+    groq: file.groq_api_key || env.GROQ_API_KEY || '',
+  }
   const custom = file.llm_api_key || env.EXPLAIN_LENS_LLM_KEY || ''
-  // the provider: what the file says, else whichever key there is (Vercel first)
-  const provider = file.provider || (custom && file.base_url ? 'custom' : vercel ? 'vercel' : gemini ? 'gemini' : groq ? 'groq' : 'vercel')
+  const baseUrl = file.base_url || env.EXPLAIN_LENS_BASE_URL || env.OPENAI_BASE_URL || ''
+  const named = file.provider || env.EXPLAIN_LENS_PROVIDER || ''
+  const firstKey = Object.keys(keys).find((p) => keys[p])
+  // a base_url of your own beats the presets: OPENAI_API_KEY + OPENAI_BASE_URL is the usual way to point at another server
+  const provider = named || (baseUrl ? 'custom' : firstKey || 'vercel')
   const cfg = { ...DEFAULTS, ...(PROVIDERS[provider] || {}), ...file, provider }
-  cfg.llm_key = custom || ({ vercel, gemini, groq }[provider] || '')
+  if (baseUrl) cfg.base_url = baseUrl
+  const model = file.model || env.EXPLAIN_LENS_MODEL
+  if (model) { cfg.model = model; cfg.plan_model = file.plan_model || env.EXPLAIN_LENS_PLAN_MODEL || model; cfg.fallback_model = null }
+  cfg.llm_key = custom || keys[provider] || (provider === 'custom' ? env.OPENAI_API_KEY || '' : '') || (isLocal(cfg.base_url) ? 'local' : '')
   // Brave is optional: without it, search goes through DuckDuckGo and Wikipedia with no key
   cfg.brave_key = file.brave_api_key || env.BRAVE_API_KEY || env.BRAVE_SEARCH_API_KEY || ''
+  // Search engines: duckduckgo (no key, the default), brave (key), searxng (your own instance).
+  cfg.searxng_url = file.searxng_url || env.SEARXNG_URL || ''
+  cfg.search_engine = file.search_engine || env.EXPLAIN_LENS_SEARCH ||
+    (cfg.brave_key ? 'brave' : cfg.searxng_url ? 'searxng' : 'duckduckgo')
   return cfg
 }
 
@@ -53,4 +76,4 @@ function load() {
   return resolve(file, process.env)
 }
 
-module.exports = { load, resolve, HOME, FILE, GRAPH, DEFAULTS, PROVIDERS }
+module.exports = { load, resolve, isLocal, HOME, FILE, GRAPH, DEFAULTS, PROVIDERS }

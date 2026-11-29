@@ -215,7 +215,7 @@ async function openDetail() {
     L.gathered = true
     const [more, web] = await Promise.all([
       L.where.root ? project.searchCode(L.where.root, searchTerms(L.plan), { exact: firstLine(L.selection), max: cfg.max_snippets * 2, openFile: L.where.file }).catch(() => L.snippets) : L.snippets,
-      L.web.length || !L.plan.query ? L.web : search.webSearch(L.plan.query, cfg.brave_key, cfg.web_results).catch(() => []),
+      L.web.length || !L.plan.query ? L.web : search.webSearch(L.plan.query, cfg, cfg.web_results).catch(() => []),
     ])
     L.snippets = more.length >= L.snippets.length ? more : L.snippets
     L.web = web
@@ -349,7 +349,7 @@ async function lookup() {
   current = { root: where.root || null }
 
   if (!cfg.llm_key) {
-    send('state', { id, phase: 'empty', message: 'Explain Lens needs a free AI Gateway key to explain things. The README shows how to add one.' })
+    send('state', { id, phase: 'empty', message: 'Explain Lens needs a model. Set a key (a free Vercel AI Gateway key works) or point it at any OpenAI-compatible server. Run explain-lens doctor, or see the README.' })
     return show()
   }
   send('state', { id, phase: 'start' })
@@ -379,7 +379,7 @@ async function explain(id, selection, where) {
     ? project.searchCode(where.root, searchTerms(quick), { exact: firstLine(selection), max: cfg.max_snippets, openFile: where.file }).catch((e) => { log('code:', e.message); return [] })
     : Promise.resolve([])
   const webP = quick.web
-    ? Promise.race([search.webSearch(quick.query, cfg.brave_key, cfg.web_results), new Promise((res) => setTimeout(() => res([]), 2500))]).catch((e) => { log('web:', e.message); return [] })
+    ? Promise.race([search.webSearch(quick.query, cfg, cfg.web_results), new Promise((res) => setTimeout(() => res([]), 2500))]).catch((e) => { log('web:', e.message); return [] })
     : Promise.resolve([])
   const [snippets, web] = await Promise.all([codeP, webP])
   if (!fresh()) return 'dropped after sources'

@@ -207,10 +207,10 @@ async function httpError(r) {
   let e = {}
   try { e = await r.json(); if (Array.isArray(e)) e = e[0] || {} } catch { /* not JSON */ }
   const detail = (e.error && (e.error.status || e.error.code || e.error.message)) || ''
-  if (r.status === 402) return 'the free credit for this key has run out (HTTP 402). Run npm run doctor.'
+  if (r.status === 402) return 'the free credit for this key has run out (HTTP 402). Run explain-lens doctor.'
   if (r.status === 503) return 'the model is busy right now (HTTP 503). Try again in a minute.'
   if (r.status === 429) return 'too many requests for this key (HTTP 429). Wait a minute and try again.'
-  if (r.status === 401 || r.status === 403 || /expired|invalid/i.test(detail)) return `the model key was refused (HTTP ${r.status}${detail ? `, ${detail}` : ''}). Run npm run doctor.`
+  if (r.status === 401 || r.status === 403 || /expired|invalid/i.test(detail)) return `the model key was refused (HTTP ${r.status}${detail ? `, ${detail}` : ''}). Run explain-lens doctor.`
   return `HTTP ${r.status}${detail ? ` (${detail})` : ''}`
 }
 
@@ -234,9 +234,17 @@ async function chat(cfg, model, messages, opts = {}) {
     for (let attempt = 0; ; attempt++) {
       r = await fetch(`${cfg.base_url.replace(/\/$/, '')}/chat/completions`, { method: 'POST', signal: ctl.signal,
         headers: { 'content-type': 'application/json', authorization: `Bearer ${cfg.llm_key}` }, body: JSON.stringify(body) })
-      // a model that rejects the reasoning setting: drop it and ask again
-      if (r.status === 400 && (body.reasoning || body.reasoning_effort) && attempt < 2) { delete body.reasoning; delete body.reasoning_effort; continue }
-      if (r.ok || ![429, 503].includes(r.status) || canFallBack || attempt === 2) break
+      // Servers differ on which parameters they accept. On a 400, read why, change that one parameter and ask again:
+      // newer OpenAI models want max_completion_tokens and a default temperature; some models refuse a reasoning setting.
+      if (r.status === 400 && attempt < 4) {
+        const why = await r.clone().text().catch(() => '')
+        if (/max_completion_tokens/.test(why) && body.max_tokens) { body.max_completion_tokens = body.max_tokens; delete body.max_tokens; continue }
+        if (/temperature/i.test(why) && 'temperature' in body) { delete body.temperature; continue }
+        if (/reasoning/i.test(why) && (body.reasoning || body.reasoning_effort)) { delete body.reasoning; delete body.reasoning_effort; continue }
+        if (/response_format/i.test(why) && body.response_format) { delete body.response_format; continue }
+        if (body.reasoning || body.reasoning_effort) { delete body.reasoning; delete body.reasoning_effort; continue }
+      }
+      if (r.ok || ![429, 503].includes(r.status) || canFallBack || attempt >= 2) break
       await new Promise((res) => setTimeout(res, 1200 * (attempt + 1)))
     }
     if (!r.ok && [429, 503].includes(r.status) && canFallBack) {

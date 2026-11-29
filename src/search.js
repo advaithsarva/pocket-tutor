@@ -1,4 +1,4 @@
-// Web results with no key, from DuckDuckGo's plain HTML page (Brave instead when a Brave key is set).
+// Web results from DuckDuckGo's plain HTML page (no key, the default), Brave or a SearXNG instance.
 // The results are never shown: they only feed the explanation, and only when the planner says the
 // selection is a general idea worth looking up. relevant() drops results that don't share the query's words.
 const UA = 'explain-lens/0.3 (desktop lookup tool)'
@@ -66,6 +66,12 @@ function normalizeBrave(d) {
   return ((d && d.web && d.web.results) || []).map((x) => ({ title: stripTags(x.title), url: x.url, site: site(x.url), snippet: stripTags(x.description).slice(0, 400) }))
 }
 
+// ---- SearXNG: your own instance, with the JSON format switched on ---------------------------------
+
+function normalizeSearxng(d) {
+  return ((d && d.results) || []).map((x) => ({ title: stripTags(x.title), url: x.url, site: site(x.url), snippet: stripTags(x.content).slice(0, 400) }))
+}
+
 // ---- relevance ------------------------------------------------------------------------------------
 
 const STOP = new Set(['the', 'and', 'for', 'with', 'what', 'how', 'does', 'why', 'is', 'are', 'in', 'of', 'to', 'a', 'an', 'on', 'it', 'its', 'explained', 'meaning', 'example', 'use', 'using'])
@@ -87,12 +93,19 @@ function relevant(results, query) {
 
 // ---- what main.js calls ---------------------------------------------------------------------------
 
-async function webSearch(query, braveKey, count = 5) {
-  const all = braveKey
-    ? normalizeBrave(await get(`${BRAVE}/web/search?${new URLSearchParams({ q: query, count: String(count + 3), result_filter: 'web', safesearch: 'moderate' })}`,
-      { json: true, headers: { accept: 'application/json', 'x-subscription-token': braveKey } }))
-    : await ddgSearch(query)
+// cfg: the settings (search_engine, brave_key, searxng_url). A search that fails falls back
+// to DuckDuckGo once, so a wrong key or a quota limit doesn't leave the answer without web context.
+async function webSearch(query, cfg = {}, count = 5) {
+  const engine = cfg.search_engine || 'duckduckgo'
+  const run = async () => {
+    if (engine === 'brave') return normalizeBrave(await get(`${BRAVE}/web/search?${new URLSearchParams({ q: query, count: String(count + 3), result_filter: 'web', safesearch: 'moderate' })}`,
+      { json: true, headers: { accept: 'application/json', 'x-subscription-token': cfg.brave_key } }))
+    if (engine === 'searxng') return normalizeSearxng(await get(`${String(cfg.searxng_url).replace(/\/$/, '')}/search?${new URLSearchParams({ q: query, format: 'json' })}`, { json: true }))
+    return ddgSearch(query)
+  }
+  let all
+  try { all = await run() } catch (e) { if (engine === 'duckduckgo') throw e; all = await ddgSearch(query) }
   return relevant(all.filter((r) => !isVideo(r.url)), query).slice(0, count)
 }
 
-module.exports = { webSearch, parseDdg, normalizeBrave, relevant, stripTags, isVideo }
+module.exports = { webSearch, parseDdg, normalizeBrave, normalizeSearxng, relevant, stripTags, isVideo }

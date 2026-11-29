@@ -1,8 +1,9 @@
-// npm run doctor: checks the settings, the model key and model name, web search, the math clips, the
+// explain-lens doctor: checks the settings, the model key and model name, web search, the math clips, the
 // context graph, Chrome and git. Prints which keys are set, never the keys themselves.
 const fs = require('fs')
 const { execFileSync } = require('child_process')
 const config = require('../src/config')
+const model = require('../src/model')
 const graph = require('../src/graph')
 const visual = require('../src/visual')
 const { findChrome } = require('../src/browser')
@@ -17,29 +18,24 @@ async function main() {
   console.log(`Explain Lens doctor (settings: ${config.FILE})`)
   console.log(`  hotkey ${cfg.hotkey} · ${cfg.provider}: ${cfg.model}${cfg.plan_model !== cfg.model ? ` (planner ${cfg.plan_model})` : ''} · roots ${cfg.roots.join(', ')}`)
 
-  if (!cfg.llm_key) bad(`no model key: set AI_GATEWAY_API_KEY (or "vercel_api_key" in the settings file). Get one at ${KEYS.vercel}`)
+  if (!cfg.llm_key) bad(`no model set up. Any OpenAI-compatible server works. Pick one:
+        OPENAI_API_KEY (OpenAI) · OPENROUTER_API_KEY · AI_GATEWAY_API_KEY (free Nemotron: ${KEYS.vercel})
+        or a local server with no key: EXPLAIN_LENS_BASE_URL=http://localhost:11434/v1 and EXPLAIN_LENS_MODEL=llama3.2 (Ollama)`)
   else {
     try {
-      // one tiny request: proves the key, the model name and that there is credit left
-      const r = await fetch(`${cfg.base_url.replace(/\/$/, '')}/chat/completions`, { method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${cfg.llm_key}` },
-        body: JSON.stringify({ model: cfg.model, messages: [{ role: 'user', content: 'Say ok.' }], max_tokens: 200 }) })
-      let d = {}
-      try { d = await r.json() } catch { /* not JSON */ }
-      if (Array.isArray(d)) d = d[0] || {}   // Gemini wraps errors in a list
-      if (r.ok) ok(`model ${cfg.model} answered`)
-      else bad(`model ${cfg.model}: HTTP ${r.status} ${(d.error && (d.error.message || d.error.code)) || ''}`.trim() + (r.status === 401 || r.status === 403 ? `. Make a new key at ${KEYS[cfg.provider] || 'your provider'}` : ''))
-    } catch (e) { bad(`could not reach ${cfg.base_url}: ${e.message}`) }
+      // one tiny request through the app's own client: proves the key, the model name and that there is credit left
+      await model.chat(cfg, cfg.model, [{ role: 'user', content: 'Say ok.' }], { maxTokens: 200, timeoutMs: 30000 })
+      ok(`model ${cfg.model} answered (${cfg.base_url})`)
+    } catch (e) { bad(`model ${cfg.model} at ${cfg.base_url}: ${e.message}`) }
   }
-  if (cfg.provider !== 'vercel') console.log(`        (the default is Nemotron 3.5 Lightning, free through Vercel's AI Gateway: set AI_GATEWAY_API_KEY from ${KEYS.vercel})`)
 
   try {
-    const r = await webSearch('rotary position embedding', cfg.brave_key, 3)
-    ;(r.length ? ok : bad)(`web search (${cfg.brave_key ? 'Brave' : 'DuckDuckGo, no key'}) gave ${r.length} results`)
+    const r = await webSearch('rotary position embedding', cfg, 3)
+    ;(r.length ? ok : bad)(`web search (${cfg.search_engine}) gave ${r.length} results`)
   } catch (e) { bad(`web search failed: ${e.message}`) }
 
   if (!cfg.visuals) ok('math clips are off ("visuals": false)')
-  else if (!visual.available()) bad('math clips need ManimGL: run npm run setup-visuals once')
+  else if (!visual.available()) bad('math clips need ManimGL (optional): run explain-lens setup-visuals once')
   else {
     try {
       const t = Date.now()
