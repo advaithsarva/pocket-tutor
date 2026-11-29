@@ -4,6 +4,12 @@ Pocket Tutor is an AI-assisted search box for the whole computer. Press **Ctrl+A
 
 It works with any OpenAI-compatible model: OpenAI, OpenRouter, Vercel AI Gateway, Gemini, Groq, or a local model served by Ollama, which needs no key and sends nothing off the machine. A terminal command set (`explain`, `diff`, `review`) also runs on macOS and Linux.
 
+![The explanation box next to the selected code](docs/images/box.png)
+
+![The detailed lesson window](docs/images/box_detail.png)
+
+*Sample screenshots, rendered with fixed example text.*
+
 ## Install
 
 You need [Node.js 24 or newer](https://nodejs.org). The tray app needs Windows 10 or 11.
