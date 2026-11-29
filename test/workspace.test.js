@@ -8,7 +8,8 @@ const project = require('../src/project')
 const model = require('../src/model')
 const ui = require('../src/ui/state')
 
-test('terminal: the folder in the window title is the workspace, but only if it exists', () => {
+// Windows paths only: the tray app is Windows-only, and C:\ paths mean nothing on Linux CI
+test('terminal: the folder in the window title is the workspace, but only if it exists', { skip: process.platform !== 'win32' }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lens-ws-'))
   fs.mkdirSync(path.join(dir, 'app'))
   assert.equal(project.terminalFolder(`PS ${path.join(dir, 'app')}>`), path.join(dir, 'app'))
