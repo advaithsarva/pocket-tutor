@@ -1,24 +1,24 @@
-# Explain Lens
+# Pocket Tutor
 
 An AI search box for your whole laptop. Press **Ctrl+Alt+Space** in any Windows app. If you have text selected, a small box opens at your cursor and explains it in plain English. If nothing is selected, the box opens as a question line, and you can ask anything. It works on a word in a PDF, an error message in a terminal, a line of code you didn't write, or a formula on a lecture slide. It is built for people who code with AI help and keep running into things they don't understand.
 
-It talks to any OpenAI-compatible model: OpenAI, OpenRouter, a free Nemotron key from Vercel, or a model on your own machine through Ollama (no key, and nothing leaves your laptop). There is also a terminal command, `explain-lens explain`, that works on macOS and Linux too.
+It talks to any OpenAI-compatible model: OpenAI, OpenRouter, a free Nemotron key from Vercel, or a model on your own machine through Ollama (no key, and nothing leaves your laptop). There is also a terminal command, `pocket-tutor explain`, that works on macOS and Linux too.
 
 ## Install
 
 You need [Node.js 24 or newer](https://nodejs.org). The tray app needs Windows 10 or 11.
 
 ```powershell
-npm install -g explain-lens
-explain-lens doctor     # checks your model, web search and git
-explain-lens            # starts the tray app
+npm install -g pocket-tutor
+pocket-tutor doctor     # checks your model, web search and git
+pocket-tutor            # starts the tray app
 ```
 
 Or run it from a clone:
 
 ```powershell
-git clone https://github.com/advaithsarva/explain-lens.git
-cd explain-lens
+git clone https://github.com/advaithsarva/pocket-tutor.git
+cd pocket-tutor
 npm install
 npm start
 ```
@@ -27,7 +27,7 @@ The package installs Electron, so the first install downloads about 100 MB.
 
 ## Pick a model
 
-Set one of these, then run `explain-lens doctor`. Use `setx` if you want a variable to survive a restart.
+Set one of these, then run `pocket-tutor doctor`. Use `setx` if you want a variable to survive a restart.
 
 | You have | Set |
 |---|---|
@@ -35,10 +35,10 @@ Set one of these, then run `explain-lens doctor`. Use `setx` if you want a varia
 | An OpenRouter key | `OPENROUTER_API_KEY` |
 | A free Vercel AI Gateway key | `AI_GATEWAY_API_KEY` (Nemotron 3.5 Lightning) |
 | A Gemini or Groq key | `GEMINI_API_KEY` or `GROQ_API_KEY` |
-| Ollama or LM Studio on this machine | `EXPLAIN_LENS_BASE_URL=http://localhost:11434/v1` and `EXPLAIN_LENS_MODEL=llama3.2`. No key needed. |
-| Any other OpenAI-compatible server | `EXPLAIN_LENS_BASE_URL`, `EXPLAIN_LENS_MODEL`, and `EXPLAIN_LENS_LLM_KEY` (or `OPENAI_API_KEY`) |
+| Ollama or LM Studio on this machine | `POCKET_TUTOR_BASE_URL=http://localhost:11434/v1` and `POCKET_TUTOR_MODEL=llama3.2`. No key needed. |
+| Any other OpenAI-compatible server | `POCKET_TUTOR_BASE_URL`, `POCKET_TUTOR_MODEL`, and `POCKET_TUTOR_LLM_KEY` (or `OPENAI_API_KEY`) |
 
-`EXPLAIN_LENS_MODEL` changes the model for any provider. If you name no provider, the first key found wins, in the order of the table. Some newer OpenAI models reject `max_tokens` or a custom `temperature`. Explain Lens reads the error, drops that setting and retries, so there is nothing to configure.
+`POCKET_TUTOR_MODEL` changes the model for any provider. If you name no provider, the first key found wins, in the order of the table. Some newer OpenAI models reject `max_tokens` or a custom `temperature`. Pocket Tutor reads the error, drops that setting and retries, so there is nothing to configure.
 
 The free Nemotron model is served through NVIDIA, which [may keep prompts and replies to improve its models](https://vercel.com/ai-gateway/models/nemotron-3.5-lightning-free). That includes your selection and any code snippets sent with it. Use your own key or a local model for private work.
 
@@ -60,13 +60,13 @@ The box has four controls:
 From a terminal, on any system:
 
 ```bash
-explain-lens explain "what is a mutex"
-echo "KeyError: 'user_id'" | explain-lens explain
+pocket-tutor explain "what is a mutex"
+echo "KeyError: 'user_id'" | pocket-tutor explain
 ```
 
 ## It finds your workspace for you
 
-You never say which project you mean. When you press the hotkey, Explain Lens looks at the window you are in:
+You never say which project you mean. When you press the hotkey, Pocket Tutor looks at the window you are in:
 
 - **VS Code, Cursor, Windsurf, VSCodium:** it reads the project folder from the title bar and finds its path from the editor's recent folders. If the title shows no folder, it uses the folder that editor had open last.
 - **Terminals:** it reads the folder from the window title when the title shows one.
@@ -74,16 +74,16 @@ You never say which project you mean. When you press the hotkey, Explain Lens lo
 
 With a workspace, the model gets a short overview (the project name, its dependencies and the start of the README) and snippets found with `git grep`, which includes Markdown notes and files you haven't committed. Answers point to `path:line`, which opens in your editor.
 
-It also keeps a small graph of what you looked up before (idea names, one-sentence summaries, file paths), so a later answer can build on an earlier one. The graph lives in `%USERPROFILE%\.explain-lens\graph.json`. Choose **Forget saved context** in the tray menu to delete it.
+It also keeps a small graph of what you looked up before (idea names, one-sentence summaries, file paths), so a later answer can build on an earlier one. The graph lives in `%USERPROFILE%\.pocket-tutor\graph.json`. Choose **Forget saved context** in the tray menu to delete it.
 
 ## Math animations with ManimGL
 
-For a formula, Explain Lens can draw a short animation: the formula is typeset, built piece by piece, and each part gets a colour and a plain-English note. It uses [ManimGL](https://github.com/3b1b/manim), the animation engine Grant Sanderson (3Blue1Brown) wrote for his videos. It is MIT licensed, and it is not the separate Manim Community Edition.
+For a formula, Pocket Tutor can draw a short animation: the formula is typeset, built piece by piece, and each part gets a colour and a plain-English note. It uses [ManimGL](https://github.com/3b1b/manim), the animation engine Grant Sanderson (3Blue1Brown) wrote for his videos. It is MIT licensed, and it is not the separate Manim Community Edition.
 
 The animation is off until you install it, because it needs Python 3.12 and a few hundred MB of packages:
 
 ```powershell
-explain-lens setup-visuals
+pocket-tutor setup-visuals
 ```
 
 After that, it runs when the model decides the selection is a formula or an equation. Ordinary words and code never trigger it. The model only fills in a small JSON description (formula, parts, notes), and one fixed scene file, `scripts/visual_scene.py`, draws it, so nothing the model writes is run as code. The rules a clip must meet are in [docs/CLIP_RULES.md](docs/CLIP_RULES.md).
@@ -95,11 +95,11 @@ After that, it runs when the model decides the selection is a formula or an equa
 - Keys, tokens, passwords, private keys and email addresses are masked in the selection and in code snippets before they leave your computer. Files such as `.env`, `*.pem` and `id_rsa` are never searched.
 - The model receives the selection, the window title, up to six code snippets and a few lines from your graph. For a short prose selection (25 words or fewer, not code), the first ten words also go to DuckDuckGo, or to the search engine you chose.
 - Your clipboard is restored after each copy.
-- API keys stay on your machine, in environment variables or in `%USERPROFILE%\.explain-lens\config.json`.
+- API keys stay on your machine, in environment variables or in `%USERPROFILE%\.pocket-tutor\config.json`.
 
 ## Settings
 
-Everything is optional. The file is `%USERPROFILE%\.explain-lens\config.json` (see `config.example.json`):
+Everything is optional. The file is `%USERPROFILE%\.pocket-tutor\config.json` (see `config.example.json`):
 
 | Key | Default | What it does |
 |---|---|---|
@@ -124,23 +124,23 @@ Web results only feed the answer, and only for short prose selections. Code is n
 | Brave | `BRAVE_API_KEY` | Has a free tier. |
 | SearXNG | `SEARXNG_URL` | Your own instance, with `json` listed under `search.formats` in its settings. |
 
-Set `search_engine` (or `EXPLAIN_LENS_SEARCH`) to choose one explicitly. If the chosen engine fails, for example a wrong key or a used-up quota, that lookup falls back to DuckDuckGo.
+Set `search_engine` (or `POCKET_TUTOR_SEARCH`) to choose one explicitly. If the chosen engine fails, for example a wrong key or a used-up quota, that lookup falls back to DuckDuckGo.
 
 ## Frequently asked questions
 
 **Does it only work in VS Code?** No. It works in any app where you can select text and copy it. VS Code, Cursor, Windsurf and VSCodium also get answers that refer to your own project.
 
-**Can I use a local model?** Yes. Start Ollama, set `EXPLAIN_LENS_BASE_URL=http://localhost:11434/v1`, and set `EXPLAIN_LENS_MODEL` to a model you have pulled. No key is needed.
+**Can I use a local model?** Yes. Start Ollama, set `POCKET_TUTOR_BASE_URL=http://localhost:11434/v1`, and set `POCKET_TUTOR_MODEL` to a model you have pulled. No key is needed.
 
-**Does it run on macOS or Linux?** The tray app does not yet, because it uses Windows calls to find the active window and copy the selection. `explain-lens explain` runs anywhere Node runs.
+**Does it run on macOS or Linux?** The tray app does not yet, because it uses Windows calls to find the active window and copy the selection. `pocket-tutor explain` runs anywhere Node runs.
 
 **Why Ctrl+Alt+Space?** Ctrl+Shift+Space is taken by VS Code's parameter hints and several input tools. Ctrl+Alt+Space is rarely bound. Pick your own with `hotkey`.
 
 **The hotkey does nothing.** Another app may already use it. The tray tooltip says so. Set a different `hotkey` and choose **Reload settings**.
 
-**It says no model is set up.** Run `explain-lens doctor`. It names what is missing.
+**It says no model is set up.** Run `pocket-tutor doctor`. It names what is missing.
 
-**Why are there no math animations?** Either you haven't run `explain-lens setup-visuals`, or the selection wasn't a formula. `explain-lens doctor` reports whether ManimGL is installed.
+**Why are there no math animations?** Either you haven't run `pocket-tutor setup-visuals`, or the selection wasn't a formula. `pocket-tutor doctor` reports whether ManimGL is installed.
 
 ## Develop
 
@@ -148,12 +148,12 @@ Set `search_engine` (or `EXPLAIN_LENS_SEARCH`) to choose one explicitly. If the 
 npm test                    # unit tests and a fake OpenAI-compatible server; no key or network
 npm run build               # bundles the box into src/ui/dist
 npm run judge-clips         # measures rendered math clips (needs ManimGL)
-$env:EXPLAIN_LENS_SELFTEST="$env:TEMP\box.png"; npx electron .   # renders a sample box to a PNG
+$env:POCKET_TUTOR_SELFTEST="$env:TEMP\box.png"; npx electron .   # renders a sample box to a PNG
 ```
 
 | File | Job |
 |---|---|
-| `bin/explain-lens.js` | The command line |
+| `bin/pocket-tutor.js` | The command line |
 | `src/main.js` | Hotkey, clipboard, the explain pipeline, the box and the tray |
 | `src/helper.ps1`, `src/native.js` | A PowerShell helper that finds the active window and presses Ctrl+C |
 | `src/model.js` | Prompts and an OpenAI-compatible streaming client that adapts to each server |

@@ -1,7 +1,7 @@
 // Web results from DuckDuckGo's plain HTML page (no key, the default), Brave or a SearXNG instance.
 // The results are never shown: they only feed the explanation, and only when the planner says the
 // selection is a general idea worth looking up. relevant() drops results that don't share the query's words.
-const UA = 'explain-lens/0.3 (desktop lookup tool)'
+const UA = 'pocket-tutor/0.3 (desktop lookup tool)'
 const BRAVE = 'https://api.search.brave.com/res/v1'
 
 const ENT = { quot: '"', amp: '&', lt: '<', gt: '>', nbsp: ' ', '#39': "'", '#x27': "'" }

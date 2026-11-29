@@ -4,7 +4,7 @@
 // The model only fills a small JSON spec; scripts/visual_scene.py is the one fixed scene that draws it, so
 // nothing the model writes is ever run as code. The rules a spec must meet are in docs/CLIP_RULES.md:
 // checkSpec enforces R1-R4 and R7 here, scripts/clip-judge.js measures R3 and R5-R8 on rendered frames.
-// Needs `explain-lens setup-visuals` once (a Python venv in the settings folder with manimgl, matplotlib and ffmpeg).
+// Needs `pocket-tutor setup-visuals` once (a Python venv in the settings folder with manimgl, matplotlib and ffmpeg).
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
@@ -205,13 +205,13 @@ const available = () => fs.existsSync(path.join(VENV, 'manimgl.exe')) && fs.exis
 // spec → mp4 bytes. 960×540 at 24 fps: sharp enough for typeset math in the box and the detail window.
 function render(spec, { timeoutMs = 45000 } = {}) {
   return new Promise((resolve, reject) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'explain-lens-'))
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pocket-tutor-'))
     const done = (err, val) => { try { fs.rmSync(dir, { recursive: true, force: true }) } catch { /* in use */ } err ? reject(err) : resolve(val) }
     fs.writeFileSync(path.join(dir, 'spec.json'), JSON.stringify(spec))
     fs.writeFileSync(path.join(dir, 'manim.yml'), 'camera:\n  background_color: "#000000"\n  fps: 24\n')
     const child = spawn(path.join(VENV, 'manimgl.exe'),
       [SCENE, 'Formula', '-w', '-r', '960x540', '--video_dir', dir, '--file_name', 'lens', '--config_file', path.join(dir, 'manim.yml')],
-      { cwd: dir, windowsHide: true, env: { ...process.env, PATH: `${VENV};${process.env.PATH}`, EXPLAIN_LENS_SPEC: path.join(dir, 'spec.json'), PYTHONIOENCODING: 'utf-8' } })
+      { cwd: dir, windowsHide: true, env: { ...process.env, PATH: `${VENV};${process.env.PATH}`, POCKET_TUTOR_SPEC: path.join(dir, 'spec.json'), PYTHONIOENCODING: 'utf-8' } })
     let err = ''
     child.stderr.on('data', (d) => { err = (err + d).slice(-2000) })
     child.stdout.on('data', () => {})

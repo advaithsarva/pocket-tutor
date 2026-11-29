@@ -1,4 +1,4 @@
-// explain-lens setup-visuals: once, for the math clips. Makes a Python venv in the settings folder with ManimGL
+// pocket-tutor setup-visuals: once, for the math clips. Makes a Python venv in the settings folder with ManimGL
 // (https://github.com/3b1b/manim) and a bundled ffmpeg.
 // Uses uv when it's installed (fast), else python -m venv + pip. No LaTeX needed: matplotlib's mathtext typesets the formulas.
 const fs = require('fs')
@@ -24,4 +24,4 @@ if (has('uv')) {
 // manimgl calls "ffmpeg" from PATH; visual.js puts the venv's Scripts folder first, so a copy there is enough
 const ffmpeg = execFileSync(PY, ['-c', 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())'], { encoding: 'utf8' }).trim()
 fs.copyFileSync(ffmpeg, path.join(VENV, 'Scripts', 'ffmpeg.exe'))
-console.log('ManimGL is ready. Run explain-lens doctor to check.')
+console.log('ManimGL is ready. Run pocket-tutor doctor to check.')

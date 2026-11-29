@@ -1,4 +1,4 @@
-# The one ManimGL scene Explain Lens renders (3b1b/manim, `manimgl`), only for math. It teaches one formula the
+# The one ManimGL scene Pocket Tutor renders (3b1b/manim, `manimgl`), only for math. It teaches one formula the
 # way 3Blue1Brown does: the formula is written piece by piece, then each part in turn gets its own colour, a
 # brace and a plain-English note while the rest dims, and it ends on one takeaway line with every part still in
 # its colour. The rules it follows are in docs/CLIP_RULES.md; scripts/clip-judge.js checks the frames.
@@ -8,7 +8,7 @@
 # own path, so it can be coloured and braced on its own. If mathtext can't read it, the formula is drawn as
 # plain Unicode text instead.
 #
-#   EXPLAIN_LENS_SPEC=spec.json manimgl visual_scene.py Formula -w -r 960x540 --video_dir <dir> --file_name lens --config_file cfg.yml
+#   POCKET_TUTOR_SPEC=spec.json manimgl visual_scene.py Formula -w -r 960x540 --video_dir <dir> --file_name lens --config_file cfg.yml
 #
 # spec.json: {"title": "Cost of one forward pass", "formula": "\\mathcal{O}(N_L(Ld^2 + L^2 d))",
 #             "parts": [{"tex": "N_L", "note": "repeated once per layer"}, ...],      (1-4 parts, each tex in formula)
@@ -36,7 +36,7 @@ MAX_W, MAX_H = 11.5, 2.6              # frame units (the frame is 14.2 × 8): bi
 
 
 def load_spec():
-    with open(os.environ["EXPLAIN_LENS_SPEC"], encoding="utf-8") as f:
+    with open(os.environ["POCKET_TUTOR_SPEC"], encoding="utf-8") as f:
         spec = json.load(f)
     clip = lambda s, n: str(s or "").replace("\n", " ").strip()[:n]
     formula = clip(spec.get("formula"), 120)
@@ -238,7 +238,7 @@ class Formula(Scene):
         pieces, parts = split(formula, parts)
         heading = words(title, 38, GREY_B).to_edge(UP, buff=0.45) if title else None
         if parses(formula):
-            svg = os.path.join(os.path.dirname(os.environ["EXPLAIN_LENS_SPEC"]), "formula.svg")
+            svg = os.path.join(os.path.dirname(os.environ["POCKET_TUTOR_SPEC"]), "formula.svg")
             formula_svg(pieces, svg)
             eq = SVGMobject(svg, stroke_width=0, fill_color="#FFFFFF")
             mobs = list(eq.submobjects)

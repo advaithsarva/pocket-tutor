@@ -1,4 +1,4 @@
-// What Explain Lens refuses to read, and what it masks before anything leaves the laptop.
+// What Pocket Tutor refuses to read, and what it masks before anything leaves the laptop.
 // Pure functions, tested in test/privacy.test.js.
 
 // apps whose selected text is never copied

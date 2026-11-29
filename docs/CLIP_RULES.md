@@ -1,6 +1,6 @@
 # Math clip rules
 
-The math clip is Explain Lens's short ManimGL animation for a formula. It should teach the way a 3Blue1Brown video does: the formula is typeset properly and written piece by piece; then each part in turn gets its own colour, a brace and a few plain words while the rest dims; it ends on the one line worth remembering.
+The math clip is Pocket Tutor's short ManimGL animation for a formula. It should teach the way a 3Blue1Brown video does: the formula is typeset properly and written piece by piece; then each part in turn gets its own colour, a brace and a few plain words while the rest dims; it ends on the one line worth remembering.
 
 These rules came from a clip that failed every one of them (2026-11-24). The selection read "Forward pass requires O(N_L(Ld^2 + L^2 d)) FLOPs". The clip showed `4 * L * d * (d + L)`, a formula the model made up, in Consolas, inside one yellow box labelled "total FLOPs per layer", on a mostly empty 640×360 frame. The text box above it showed raw `$L^2 d$`.
 
@@ -35,4 +35,4 @@ npm test               # checkSpec and settle on the screenshot spec and the oth
 npm run judge-clips    # renders test/clips/cases.json and measures the frames; all must pass
 ```
 
-The judge writes a contact sheet (`<name>.png`, 12 frames) for each case to `%TEMP%\explain-lens-judge`. Look at them as well: a frame can pass every measurement and still look wrong. Add a case to `test/clips/cases.json` whenever a real clip fails in a way the judge missed.
+The judge writes a contact sheet (`<name>.png`, 12 frames) for each case to `%TEMP%\pocket-tutor-judge`. Look at them as well: a frame can pass every measurement and still look wrong. Add a case to `test/clips/cases.json` whenever a real clip fails in a way the judge missed.

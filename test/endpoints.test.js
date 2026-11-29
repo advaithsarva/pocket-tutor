@@ -14,9 +14,9 @@ test('providers: your own endpoint beats presets, local servers need no key, key
   assert.equal(config.resolve({}, { OPENAI_API_KEY: 'k' }).model, 'gpt-4o-mini')
   assert.equal(config.resolve({}, { OPENROUTER_API_KEY: 'k' }).base_url, 'https://openrouter.ai/api/v1')
   assert.equal(config.resolve({}, { AI_GATEWAY_API_KEY: 'k', OPENAI_API_KEY: 'o' }).provider, 'vercel')
-  const own = config.resolve({}, { OPENAI_API_KEY: 'k', OPENAI_BASE_URL: 'https://example.invalid/v1', EXPLAIN_LENS_MODEL: 'm1' })
+  const own = config.resolve({}, { OPENAI_API_KEY: 'k', OPENAI_BASE_URL: 'https://example.invalid/v1', POCKET_TUTOR_MODEL: 'm1' })
   assert.deepEqual([own.provider, own.base_url, own.model, own.plan_model, own.llm_key], ['custom', 'https://example.invalid/v1', 'm1', 'm1', 'k'])
-  const local = config.resolve({}, { EXPLAIN_LENS_BASE_URL: 'http://localhost:11434/v1', EXPLAIN_LENS_MODEL: 'llama3.2' })
+  const local = config.resolve({}, { POCKET_TUTOR_BASE_URL: 'http://localhost:11434/v1', POCKET_TUTOR_MODEL: 'llama3.2' })
   assert.ok(local.llm_key, 'a localhost server works without a key')
   assert.equal(config.resolve({}, {}).llm_key, '', 'nothing configured: no key, so the app says what to set')
   assert.equal(config.isLocal('https://localhost.evil.com/v1'), false)
@@ -58,15 +58,15 @@ test('client: adapts to a server that rejects max_tokens and temperature, stream
   } finally { srv.close() }
 })
 
-test('terminal: explain-lens explain works end to end against an OpenAI-compatible server', async () => {
+test('terminal: pocket-tutor explain works end to end against an OpenAI-compatible server', async () => {
   const srv = strictServer([])
   await new Promise((r) => srv.listen(0, '127.0.0.1', r))
   try {
     const out = await new Promise((resolve, reject) => {
-      const env = { ...process.env, EXPLAIN_LENS_HOME: path.join(os.tmpdir(), 'explain-lens-cli-test'), EXPLAIN_LENS_BASE_URL: `http://127.0.0.1:${srv.address().port}/v1`, EXPLAIN_LENS_MODEL: 'gpt-5' }
-      require('child_process').execFile(process.execPath, [path.join(__dirname, '..', 'bin', 'explain-lens.js'), 'explain', 'RMSNorm'], { env }, (e, so, se) => e ? reject(new Error(se || e.message)) : resolve(so))
+      const env = { ...process.env, POCKET_TUTOR_HOME: path.join(os.tmpdir(), 'pocket-tutor-cli-test'), POCKET_TUTOR_BASE_URL: `http://127.0.0.1:${srv.address().port}/v1`, POCKET_TUTOR_MODEL: 'gpt-5' }
+      require('child_process').execFile(process.execPath, [path.join(__dirname, '..', 'bin', 'pocket-tutor.js'), 'explain', 'RMSNorm'], { env }, (e, so, se) => e ? reject(new Error(se || e.message)) : resolve(so))
     })
     assert.equal(out.trim(), 'It works.')
   } finally { srv.close() }
-  assert.match(execFileSync(process.execPath, [path.join(__dirname, '..', 'bin', 'explain-lens.js'), 'help'], { encoding: 'utf8' }), /OpenAI-compatible/)
+  assert.match(execFileSync(process.execPath, [path.join(__dirname, '..', 'bin', 'pocket-tutor.js'), 'help'], { encoding: 'utf8' }), /OpenAI-compatible/)
 })

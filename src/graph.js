@@ -1,4 +1,4 @@
-// The context graph: what you have looked up before, kept only on this laptop (~/.explain-lens/graph.json).
+// The context graph: what you have looked up before, kept only on this laptop (~/.pocket-tutor/graph.json).
 //
 //   concept ──related── concept          "RMSNorm" ── "LayerNorm"
 //   concept ──seen_in── file (line)      "RMSNorm" ── my-project/src/model/norm.py:7

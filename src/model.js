@@ -208,10 +208,10 @@ async function httpError(r) {
   let e = {}
   try { e = await r.json(); if (Array.isArray(e)) e = e[0] || {} } catch { /* not JSON */ }
   const detail = (e.error && (e.error.status || e.error.code || e.error.message)) || ''
-  if (r.status === 402) return 'the free credit for this key has run out (HTTP 402). Run explain-lens doctor.'
+  if (r.status === 402) return 'the free credit for this key has run out (HTTP 402). Run pocket-tutor doctor.'
   if (r.status === 503) return 'the model is busy right now (HTTP 503). Try again in a minute.'
   if (r.status === 429) return 'too many requests for this key (HTTP 429). Wait a minute and try again.'
-  if (r.status === 401 || r.status === 403 || /expired|invalid/i.test(detail)) return `the model key was refused (HTTP ${r.status}${detail ? `, ${detail}` : ''}). Run explain-lens doctor.`
+  if (r.status === 401 || r.status === 403 || /expired|invalid/i.test(detail)) return `the model key was refused (HTTP ${r.status}${detail ? `, ${detail}` : ''}). Run pocket-tutor doctor.`
   return `HTTP ${r.status}${detail ? ` (${detail})` : ''}`
 }
 

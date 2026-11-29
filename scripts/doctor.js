@@ -1,4 +1,4 @@
-// explain-lens doctor: checks the settings, the model key and model name, web search, the math clips, the
+// pocket-tutor doctor: checks the settings, the model key and model name, web search, the math clips, the
 // context graph, Chrome and git. Prints which keys are set, never the keys themselves.
 const fs = require('fs')
 const { execFileSync } = require('child_process')
@@ -15,12 +15,12 @@ const KEYS = { vercel: 'vercel.com → AI Gateway → API Keys (free)', gemini: 
 
 async function main() {
   const cfg = config.load()
-  console.log(`Explain Lens doctor (settings: ${config.FILE})`)
+  console.log(`Pocket Tutor doctor (settings: ${config.FILE})`)
   console.log(`  hotkey ${cfg.hotkey} · ${cfg.provider}: ${cfg.model}${cfg.plan_model !== cfg.model ? ` (planner ${cfg.plan_model})` : ''} · roots ${cfg.roots.join(', ')}`)
 
   if (!cfg.llm_key) bad(`no model set up. Any OpenAI-compatible server works. Pick one:
         OPENAI_API_KEY (OpenAI) · OPENROUTER_API_KEY · AI_GATEWAY_API_KEY (free Nemotron: ${KEYS.vercel})
-        or a local server with no key: EXPLAIN_LENS_BASE_URL=http://localhost:11434/v1 and EXPLAIN_LENS_MODEL=llama3.2 (Ollama)`)
+        or a local server with no key: POCKET_TUTOR_BASE_URL=http://localhost:11434/v1 and POCKET_TUTOR_MODEL=llama3.2 (Ollama)`)
   else {
     try {
       // one tiny request through the app's own client: proves the key, the model name and that there is credit left
@@ -35,7 +35,7 @@ async function main() {
   } catch (e) { bad(`web search failed: ${e.message}`) }
 
   if (!cfg.visuals) ok('math clips are off ("visuals": false)')
-  else if (!visual.available()) bad('math clips need ManimGL (optional): run explain-lens setup-visuals once')
+  else if (!visual.available()) bad('math clips need ManimGL (optional): run pocket-tutor setup-visuals once')
   else {
     try {
       const t = Date.now()

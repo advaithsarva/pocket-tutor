@@ -1,8 +1,8 @@
 // npm run judge-clips: the outside judge for the math clip. It renders every case in test/clips/cases.json
 // through the app's own visual.render, decodes the frames with ffmpeg and measures them, so "the clip is
 // good" is a number, not an opinion. Rules it checks are in docs/CLIP_RULES.md (R-numbers below).
-//   node scripts/clip-judge.js [case-name ...]      → a table, contact sheets in <tmp>/explain-lens-judge, exit 1 on a failure
-// Needs `explain-lens setup-visuals`. Doesn't call any model and needs no key.
+//   node scripts/clip-judge.js [case-name ...]      → a table, contact sheets in <tmp>/pocket-tutor-judge, exit 1 on a failure
+// Needs `pocket-tutor setup-visuals`. Doesn't call any model and needs no key.
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
@@ -11,7 +11,7 @@ const visual = require('../src/visual')
 
 const ROOT = path.join(__dirname, '..')
 const FFMPEG = path.join(require('../src/config').HOME, 'venv', 'Scripts', 'ffmpeg.exe')
-const OUT = path.join(os.tmpdir(), 'explain-lens-judge')
+const OUT = path.join(os.tmpdir(), 'pocket-tutor-judge')
 const W = 320, H = 180, FPS = 6
 const PALETTE = [[0x58, 0xC4, 0xDD], [0xF4, 0xD3, 0x45], [0x83, 0xC1, 0x67], [0xFC, 0x62, 0x55]]
 // hue in degrees, or null for pixels too dark or too grey to have one (black, white, the dimmed formula)
@@ -87,7 +87,7 @@ async function judge(c) {
 }
 
 async function main() {
-  if (!visual.available()) { console.log('ManimGL is not set up: run explain-lens setup-visuals'); process.exit(2) }
+  if (!visual.available()) { console.log('ManimGL is not set up: run pocket-tutor setup-visuals'); process.exit(2) }
   fs.mkdirSync(OUT, { recursive: true })
   const only = process.argv.slice(2)
   const cases = JSON.parse(fs.readFileSync(path.join(ROOT, 'test', 'clips', 'cases.json'), 'utf8')).filter((c) => !only.length || only.includes(c.name))

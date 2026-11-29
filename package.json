@@ -1,5 +1,5 @@
 {
-  "name": "explain-lens",
+  "name": "pocket-tutor",
   "version": "1.0.0",
   "description": "Select any text, press a hotkey, get a plain-English explanation. Works with any OpenAI-compatible model, including local Ollama. Windows tray app plus a terminal command.",
   "main": "src/main.js",
@@ -50,7 +50,7 @@
     "node": ">=24"
   },
   "bin": {
-    "explain-lens": "bin/explain-lens.js"
+    "pocket-tutor": "bin/pocket-tutor.js"
   },
   "files": [
     "bin",
@@ -65,12 +65,12 @@
     "LICENSE",
     "README.md"
   ],
-  "homepage": "https://github.com/advaithsarva/explain-lens#readme",
+  "homepage": "https://github.com/advaithsarva/pocket-tutor#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/advaithsarva/explain-lens.git"
+    "url": "git+https://github.com/advaithsarva/pocket-tutor.git"
   },
   "bugs": {
-    "url": "https://github.com/advaithsarva/explain-lens/issues"
+    "url": "https://github.com/advaithsarva/pocket-tutor/issues"
   }
 }

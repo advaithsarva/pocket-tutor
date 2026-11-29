@@ -1,4 +1,4 @@
-// Explain Lens's two views, built with Astryx components on the black "lens" theme (themes/lens).
+// Pocket Tutor's two views, built with Astryx components on the black "lens" theme (themes/lens).
 //   The box (default): the explanation only (and, for math, a ManimGL clip). Three buttons: explain in
 //     detail, minimize (to a small "0" at the same spot) and close. It sizes itself to its content, always
 //     wider than tall: the page measures it, main.js resizes the window (place.js fitBox).
@@ -202,7 +202,7 @@ function Detail() {
     <VStack height="100vh" gap={0}>
       <HStack gap={1} padding={2} vAlign="center" style={drag}>
         <HStack style={{ flex: 1, minWidth: 0 }}>
-          <Text weight="semibold" size="lg" maxLines={1}>{st.title || 'Explain Lens'}</Text>
+          <Text weight="semibold" size="lg" maxLines={1}>{st.title || 'Pocket Tutor'}</Text>
         </HStack>
         <HStack style={noDrag}>
           <IconButton size="sm" variant="ghost" label="Close (Esc)" icon={<Icon icon="close" />} onClick={() => lens.closeDetail()} />

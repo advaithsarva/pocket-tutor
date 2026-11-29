@@ -10,4 +10,4 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm test
       - run: npm run build
-      - run: node bin/explain-lens.js help
+      - run: node bin/pocket-tutor.js help

@@ -1,4 +1,4 @@
-// Explain Lens: select text anywhere, press the hotkey, and a small black box at the cursor explains it.
+// Pocket Tutor: select text anywhere, press the hotkey, and a small black box at the cursor explains it.
 //
 //   hotkey ─▶ which window? (helper: fg) ─▶ privacy check ─▶ Ctrl+C (helper: copy) ─▶ read + restore clipboard
 //          ─▶ box at the cursor ─▶ plan (model: concept, related ideas, web or not, code words, math or not)
@@ -32,20 +32,20 @@ let minimized = null // the box's size before it was minimized
 let last = null      // the latest finished lookup, for the detail window: { id, selection, where, plan, snippets, web, notes, video, detail }
 
 // the self-test runs beside a normal copy: its own profile, no lock, no hotkey, no tray
-const SELFTEST = process.env.EXPLAIN_LENS_SELFTEST
-if (SELFTEST) app.setPath('userData', path.join(require('os').tmpdir(), 'explain-lens-selftest'))
+const SELFTEST = process.env.POCKET_TUTOR_SELFTEST
+if (SELFTEST) app.setPath('userData', path.join(require('os').tmpdir(), 'pocket-tutor-selftest'))
 if (!SELFTEST && !app.requestSingleInstanceLock()) app.quit()
 else app.whenReady().then(start)
 
 const log = (...a) => console.log('[lens]', ...a)
 
 function start() {
-  app.setAppUserModelId('explain-lens')   // groups the windows under one taskbar entry with the lens icon
+  app.setAppUserModelId('pocket-tutor')   // groups the windows under one taskbar entry with the lens icon
   native = new Native(log)
   createPopup()
   if (!SELFTEST) {
     createTray(); registerHotkey()
-    console.log(`Explain Lens is running in the system tray.\nSelect text and press ${cfg.hotkey} to explain it. Press it with nothing selected to ask anything.\nQuit from the tray icon, or press Ctrl+C here.\n`)
+    console.log(`Pocket Tutor is running in the system tray.\nSelect text and press ${cfg.hotkey} to explain it. Press it with nothing selected to ask anything.\nQuit from the tray icon, or press Ctrl+C here.\n`)
   }
   ipcMain.on('open-url', (_e, url) => openUrl(url, cfg, shell))
   ipcMain.on('open-code', (_e, { file, line }) => current && openInEditor(current.root, file, line, shell))
@@ -59,15 +59,15 @@ function start() {
   if (SELFTEST) selfTest(SELFTEST)
 }
 
-// EXPLAIN_LENS_SELFTEST=out.png npm start: render a sample lookup into the box, save a screenshot, quit.
-// EXPLAIN_LENS_SELFTEST_VIDEO=clip.mp4 adds a clip; EXPLAIN_LENS_SELFTEST_MIN=1 also shoots the minimized dot.
+// POCKET_TUTOR_SELFTEST=out.png npm start: render a sample lookup into the box, save a screenshot, quit.
+// POCKET_TUTOR_SELFTEST_VIDEO=clip.mp4 adds a clip; POCKET_TUTOR_SELFTEST_MIN=1 also shoots the minimized dot.
 // Checks the window and the renderer without keys or keystrokes.
 function selfTest(out) {
   popup.webContents.on('console-message', (e) => { if (e.level === 'error' || e.level === 'warning') log('popup:', e.message) })
   popup.webContents.once('did-finish-load', async () => {
-    // EXPLAIN_LENS_SELFTEST_STREAM=1: stream an answer word by word and log the box size as it goes;
+    // POCKET_TUTOR_SELFTEST_STREAM=1: stream an answer word by word and log the box size as it goes;
     // the size must not change until the answer is done
-    if (process.env.EXPLAIN_LENS_SELFTEST_STREAM) {
+    if (process.env.POCKET_TUTOR_SELFTEST_STREAM) {
       const words = ('**RMSNorm** keeps the numbers in a layer at a steady size. It divides each vector by its average size, the *root mean square*, then multiplies by a learned scale. '.repeat(4)).split(' ')
       show()
       send('state', { id: 1, phase: 'start' })
@@ -87,14 +87,14 @@ function selfTest(out) {
     send('state', { id: 1, phase: 'start' })
     send('state', { id: 1, phase: 'sources', snippets: [{ file: 'src/model/norm.py', line: 7 }] })
     send('state', { id: 1, phase: 'answer', text: '**RMSNorm** keeps the numbers in a layer at a steady size. It divides each vector by its average size, the *root mean square*, so the $L^2 d$ attention cost is untouched.\n\n$$y = \\frac{x}{\\sqrt{\\mathrm{mean}(x^2) + \\epsilon}} \\cdot g$$\n\nIn your code, `src/model/norm.py:7` defines it as a small module with one learned scale $g$.' })
-    const clip = process.env.EXPLAIN_LENS_SELFTEST_VIDEO
+    const clip = process.env.POCKET_TUTOR_SELFTEST_VIDEO
     send('state', { id: 1, phase: 'done', drawing: !!clip })
     if (clip) send('state', { id: 1, phase: 'visual', video: `data:video/mp4;base64,${fs.readFileSync(clip).toString('base64')}` })
     show()
     await new Promise((r) => setTimeout(r, 3000))
     fs.writeFileSync(out, (await popup.webContents.capturePage()).toPNG())
     log('box size', popup.getSize().join('x'))
-    if (process.env.EXPLAIN_LENS_SELFTEST_DETAIL) {
+    if (process.env.POCKET_TUTOR_SELFTEST_DETAIL) {
       const video = clip ? `data:video/mp4;base64,${fs.readFileSync(clip).toString('base64')}` : null
       last = { id: 1, selection: 'RMSNorm', where: {}, plan: { concept: 'RMSNorm', related: ['LayerNorm', 'Pre-norm Transformer'] },
         snippets: [{ file: 'src/model/norm.py', line: 7, from: 5, code: 'import torch\n\nclass RMSNorm(nn.Module):\n    def __init__(self, d, eps=1e-6):\n        super().__init__()' }],
@@ -107,7 +107,7 @@ function selfTest(out) {
       log('detail size', detail.getSize().join('x'))
       quitting = true
     }
-    if (process.env.EXPLAIN_LENS_SELFTEST_MIN) {
+    if (process.env.POCKET_TUTOR_SELFTEST_MIN) {
       minimize()
       await new Promise((r) => setTimeout(r, 800))
       fs.writeFileSync(out.replace(/\.png$/, '_min.png'), (await popup.webContents.capturePage()).toPNG())
@@ -121,7 +121,7 @@ function registerHotkey() {
   globalShortcut.unregisterAll()
   const ok = globalShortcut.register(cfg.hotkey, () => lookup().catch((e) => log('lookup failed:', e.message)))
   log(ok ? `hotkey ${cfg.hotkey}` : `could not register ${cfg.hotkey}; another app owns it. Set "hotkey" in ${config.FILE}`)
-  if (tray) tray.setToolTip(ok ? `Explain Lens: select text, then ${cfg.hotkey}` : `Explain Lens: hotkey ${cfg.hotkey} is taken`)
+  if (tray) tray.setToolTip(ok ? `Pocket Tutor: select text, then ${cfg.hotkey}` : `Pocket Tutor: hotkey ${cfg.hotkey} is taken`)
 }
 
 // ---- the box ----------------------------------------------------------------------------------------
@@ -157,7 +157,7 @@ function fit(h, measuredAt) {
   if (!popup || popup.isDestroyed() || minimized) return
   const b = popup.getBounds()
   // a report measured before the last resize is stale; acting on it widened the box all the way to the maximum
-  if (process.env.EXPLAIN_LENS_DEBUG_FIT) log('fit', h, 'measured at', measuredAt, 'window', b.width)
+  if (process.env.POCKET_TUTOR_DEBUG_FIT) log('fit', h, 'measured at', measuredAt, 'window', b.width)
   if (measuredAt && Math.abs(measuredAt - b.width) > 4) return
   const area = screen.getDisplayMatching(b).workArea
   // never bigger than it opened: a long answer scrolls
@@ -193,7 +193,7 @@ function createDetail() {
   const w = Math.min(1180, area.width - 80), h = Math.min(Math.round(w * 0.62), area.height - 60)
   detail = new BrowserWindow({
     width: w, height: h, x: area.x + Math.round((area.width - w) / 2), y: area.y + Math.round((area.height - h) / 2),
-    show: false, frame: false, icon: lensIcon(256), resizable: true, minWidth: 720, minHeight: 420, backgroundColor: '#000000', title: 'Explain Lens',
+    show: false, frame: false, icon: lensIcon(256), resizable: true, minWidth: 720, minHeight: 420, backgroundColor: '#000000', title: 'Pocket Tutor',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
   })
   detail.loadFile(path.join(__dirname, 'ui', 'popup.html'), { query: { view: 'detail' } })
@@ -314,14 +314,14 @@ function lensIcon(n = 16) {
 
 function createTray() {
   tray = new Tray(lensIcon(32))
-  tray.setToolTip(`Explain Lens: select text, then ${cfg.hotkey}`)
+  tray.setToolTip(`Pocket Tutor: select text, then ${cfg.hotkey}`)
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: `Explain selection (${cfg.hotkey})`, enabled: false },
     { label: 'Reload settings', click: () => { cfg = config.load(); registerHotkey() } },
     { label: 'Open settings folder', click: () => shell.openPath(config.HOME) },
     { label: 'Forget saved context', click: () => { try { fs.rmSync(config.GRAPH, { force: true }) } catch (e) { log('forget:', e.message) } } },
     { type: 'separator' },
-    { label: 'Quit Explain Lens', click: () => app.quit() },
+    { label: 'Quit Pocket Tutor', click: () => app.quit() },
   ]))
 }
 
@@ -351,7 +351,7 @@ async function grabSelection(terminal) {
 
 // ---- one lookup -----------------------------------------------------------------------------------
 
-const NO_MODEL = 'Explain Lens needs a model. Set a key (a free Vercel AI Gateway key works) or point it at any OpenAI-compatible server. Run explain-lens doctor, or see the README.'
+const NO_MODEL = 'Pocket Tutor needs a model. Set a key (a free Vercel AI Gateway key works) or point it at any OpenAI-compatible server. Run pocket-tutor doctor, or see the README.'
 
 async function lookup() {
   const id = ++run
@@ -363,7 +363,7 @@ async function lookup() {
   const why = blocked(fg.app, fg.title)
   const where = project.parseWindow(fg.app, fg.title)
   if (why) {
-    send('state', { id, phase: 'blocked', message: `Explain Lens doesn't read text from ${why}.` })
+    send('state', { id, phase: 'blocked', message: `Pocket Tutor doesn't read text from ${why}.` })
     return show()
   }
 
@@ -468,7 +468,7 @@ async function explain(id, selection, where) {
       if (spec && fresh()) video = `data:video/mp4;base64,${(await visual.render(spec)).toString('base64')}`
       drew = spec ? `formula clip with ${spec.parts.length} parts after ${tries} ${tries > 1 ? 'tries' : 'try'} at ${ms()}`
         : `no clip (${problems.map((p) => p.msg).join('; ').slice(0, 160) || 'no formula'})`
-    } catch (e) { drew = `math clip failed: ${e.message}${/trampoline|canonicalize|ENOENT/i.test(e.message) ? ' (run explain-lens setup-visuals again: the Python environment was moved or is broken)' : ''}` }
+    } catch (e) { drew = `math clip failed: ${e.message}${/trampoline|canonicalize|ENOENT/i.test(e.message) ? ' (run pocket-tutor setup-visuals again: the Python environment was moved or is broken)' : ''}` }
     if (fresh()) { send('state', { id, phase: 'visual', video }); if (last && last.id === id) last.video = video }
   }
   return `"${plan.concept}"${plan.fallback ? ' (simple plan)' : ''} | sources at ${tPlan} | web ${quick.web ? web.length : 'skipped'} | ${snippets.length} snippets | ${notes.length} notes | answer ${tAnswer} | ${drew}`

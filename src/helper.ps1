@@ -1,4 +1,4 @@
-# Explain Lens's hands. Started once by native.js and kept running, so the Win32 code below compiles only once.
+# Pocket Tutor's hands. Started once by native.js and kept running, so the Win32 code below compiles only once.
 # Reads one command per line on stdin, answers one JSON line on stdout:
 #   fg            -> {"app": "...", "title": "...", "pid": n}   the window you were in when you pressed the hotkey
 #   copy          -> {"ok": true}   waits until you let go of Shift/Alt/Win/Space, then presses Ctrl+C
