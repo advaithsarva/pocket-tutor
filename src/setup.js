@@ -5,7 +5,7 @@ const config = require('./config')
 const model = require('./model')
 
 const CHOICES = [
-  { id: 'vercel', label: 'Vercel AI Gateway (free Nemotron model)', key: 'vercel_api_key', hint: 'free key at https://vercel.com/ai-gateway' },
+  { id: 'vercel', label: 'Vercel AI Gateway', key: 'vercel_api_key', hint: 'https://vercel.com/ai-gateway' },
   { id: 'openai', label: 'OpenAI', key: 'openai_api_key', hint: 'https://platform.openai.com/api-keys' },
   { id: 'openrouter', label: 'OpenRouter', key: 'openrouter_api_key', hint: 'https://openrouter.ai/keys' },
   { id: 'gemini', label: 'Google Gemini', key: 'gemini_api_key', hint: 'https://aistudio.google.com/apikey' },

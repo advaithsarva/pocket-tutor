@@ -11,7 +11,7 @@ const { webSearch } = require('../src/search')
 
 const ok = (m) => console.log(`  ok    ${m}`)
 const bad = (m) => console.log(`  FIX   ${m}`)
-const KEYS = { vercel: 'vercel.com → AI Gateway → API Keys (free)', gemini: 'aistudio.google.com/apikey (free)', groq: 'console.groq.com/keys' }
+const KEYS = { vercel: 'vercel.com → AI Gateway → API Keys', gemini: 'aistudio.google.com/apikey', groq: 'console.groq.com/keys' }
 
 async function main() {
   const cfg = config.load()
@@ -19,7 +19,7 @@ async function main() {
   console.log(`  hotkey ${cfg.hotkey} · ${cfg.provider}: ${cfg.model}${cfg.plan_model !== cfg.model ? ` (planner ${cfg.plan_model})` : ''} · roots ${cfg.roots.join(', ')}`)
 
   if (!cfg.llm_key) bad(`no model set up. Any OpenAI-compatible server works. Pick one:
-        OPENAI_API_KEY (OpenAI) · OPENROUTER_API_KEY · AI_GATEWAY_API_KEY (free Nemotron: ${KEYS.vercel})
+        OPENAI_API_KEY (OpenAI) · OPENROUTER_API_KEY · AI_GATEWAY_API_KEY (${KEYS.vercel})
         or a local server with no key: POCKET_TUTOR_BASE_URL=http://localhost:11434/v1 and POCKET_TUTOR_MODEL=llama3.2 (Ollama)`)
   else {
     try {

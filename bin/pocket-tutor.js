@@ -26,12 +26,12 @@ const HELP = `Pocket Tutor: select any text, get a short explanation in plain En
 Model: any OpenAI-compatible server. Examples (PowerShell):
   $env:OPENAI_API_KEY="..."                                            OpenAI
   $env:POCKET_TUTOR_BASE_URL="http://localhost:11434/v1"; $env:POCKET_TUTOR_MODEL="llama3.2"   Ollama, no key
-  $env:AI_GATEWAY_API_KEY="..."                                        free Nemotron through Vercel
+  $env:AI_GATEWAY_API_KEY="..."                                        Vercel AI Gateway
 More: https://github.com/advaithsarva/pocket-tutor`
 
-function stream(model, cfg, messages, maxTokens = 1200) {
+function stream(model, cfg, messages, maxTokens = 1200, name = cfg.model) {
   let shown = 0
-  return model.chat(cfg, cfg.model, messages, { maxTokens, onChunk: (t) => { process.stdout.write(t.slice(shown)); shown = t.length } })
+  return model.chat(cfg, name, messages, { maxTokens, onChunk: (t) => { process.stdout.write(t.slice(shown)); shown = t.length } })
     .then((out) => { process.stdout.write(out.slice(shown) + '\n'); return 0 })
 }
 
@@ -89,8 +89,8 @@ async function explain(args) {
     const cfg = ready(); if (!cfg) return 2
     try {
       const q = mask(args.filter((_, i) => i !== at && i !== at + 1).join(' ').trim())
-      return await stream(model, cfg, tools.imageMessages(tools.imageDataUrl(file), q))
-    } catch (e) { console.error(`Could not explain this image: ${String(e.message).replace(/\.$/, '')}. This model may not read images; try a vision model such as gpt-4o-mini or gemini.`); return 1 }
+      return await stream(model, cfg, tools.imageMessages(tools.imageDataUrl(file), q), 1200, cfg.vision_model || cfg.model)
+    } catch (e) { console.error(`Could not explain this image: ${String(e.message).replace(/\.$/, '')}. The model may not read images. Set POCKET_TUTOR_VISION_MODEL to an image-capable model offered by the same provider.`); return 1 }
   }
   let text = args.join(' ').trim()
   if (!text && !process.stdin.isTTY) { let s = ''; for await (const c of process.stdin) s += c; text = s.trim() }

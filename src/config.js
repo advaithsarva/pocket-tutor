@@ -23,8 +23,8 @@ const PROVIDERS = {
   gemini: { base_url: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-4-hydrogen', plan_model: 'gemini-flash-lite-latest', fallback_model: 'gemini-flash-lite-latest' },
   groq: { base_url: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-120b', plan_model: 'openai/gpt-oss-20b', fallback_model: null },
   // Any OpenAI-compatible server works through these presets or through base_url + llm_api_key. Change `model` freely.
-  openai: { base_url: 'https://api.openai.com/v1', model: 'gpt-4o-mini', plan_model: 'gpt-4o-mini', fallback_model: null },
-  openrouter: { base_url: 'https://openrouter.ai/api/v1', model: 'openai/gpt-4o-mini', plan_model: 'openai/gpt-4o-mini', fallback_model: null },
+  openai: { base_url: 'https://api.openai.com/v1', model: 'gpt-4o-mini', plan_model: 'gpt-4o-mini', fallback_model: null, vision_model: 'gpt-4o-mini' },
+  openrouter: { base_url: 'https://openrouter.ai/api/v1', model: 'openai/gpt-4o-mini', plan_model: 'openai/gpt-4o-mini', fallback_model: null, vision_model: 'openai/gpt-4o-mini' },
   ollama: { base_url: 'http://localhost:11434/v1', model: 'llama3.2', plan_model: 'llama3.2', fallback_model: null },   // local, no key
 }
 
@@ -65,6 +65,8 @@ function resolve(file = {}, env = {}) {
   if (baseUrl) cfg.base_url = baseUrl
   const model = file.model || env.POCKET_TUTOR_MODEL
   if (model) { cfg.model = model; cfg.plan_model = file.plan_model || env.POCKET_TUTOR_PLAN_MODEL || model; cfg.fallback_model = null }
+  // Images go to the same endpoint with the same key. Only the model name differs, so one provider covers both.
+  cfg.vision_model = file.vision_model || env.POCKET_TUTOR_VISION_MODEL || cfg.vision_model || ''
   cfg.llm_key = custom || keys[provider] || (provider === 'custom' ? env.OPENAI_API_KEY || '' : '') || (isLocal(cfg.base_url) ? 'local' : '')
   // Brave is optional: without it, search goes through DuckDuckGo and Wikipedia with no key
   cfg.brave_key = file.brave_api_key || env.BRAVE_API_KEY || env.BRAVE_SEARCH_API_KEY || ''

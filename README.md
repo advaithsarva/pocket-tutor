@@ -1,8 +1,8 @@
 # Pocket Tutor
 
-An AI search box for your whole laptop. Press **Ctrl+Alt+Space** in any Windows app. If you have text selected, a small box opens at your cursor and explains it in plain English. If nothing is selected, the box opens as a question line, and you can ask anything. It works on a word in a PDF, an error message in a terminal, a line of code you didn't write, or a formula on a lecture slide. It is built for people who code with AI help and keep running into things they don't understand.
+Pocket Tutor is an AI-assisted search box for the whole computer. Press **Ctrl+Alt+Space** in any Windows application. If text is selected, a small box opens at the cursor and explains it in plain English. If nothing is selected, the box opens as a question line. It works on a word in a PDF, an error message in a terminal, a line of unfamiliar code or a formula on a lecture slide. It is intended for people who write code with AI assistance and need to understand what they are looking at.
 
-It talks to any OpenAI-compatible model: OpenAI, OpenRouter, a free Nemotron key from Vercel, or a model on your own machine through Ollama (no key, and nothing leaves your laptop). There is also a terminal command, `pocket-tutor explain`, that works on macOS and Linux too.
+It works with any OpenAI-compatible model: OpenAI, OpenRouter, Vercel AI Gateway, Gemini, Groq, or a local model served by Ollama, which needs no key and sends nothing off the machine. A terminal command set (`explain`, `diff`, `review`) also runs on macOS and Linux.
 
 ## Install
 
@@ -33,14 +33,16 @@ Set one of these, then run `pocket-tutor doctor`. Use `setx` if you want a varia
 |---|---|
 | An OpenAI key | `OPENAI_API_KEY` (default model `gpt-4o-mini`) |
 | An OpenRouter key | `OPENROUTER_API_KEY` |
-| A free Vercel AI Gateway key | `AI_GATEWAY_API_KEY` (Nemotron 3.5 Lightning) |
+| A Vercel AI Gateway key | `AI_GATEWAY_API_KEY` |
 | A Gemini or Groq key | `GEMINI_API_KEY` or `GROQ_API_KEY` |
 | Ollama or LM Studio on this machine | `POCKET_TUTOR_BASE_URL=http://localhost:11434/v1` and `POCKET_TUTOR_MODEL=llama3.2`. No key needed. |
 | Any other OpenAI-compatible server | `POCKET_TUTOR_BASE_URL`, `POCKET_TUTOR_MODEL`, and `POCKET_TUTOR_LLM_KEY` (or `OPENAI_API_KEY`) |
 
 `POCKET_TUTOR_MODEL` changes the model for any provider. If you name no provider, the first key found wins, in the order of the table. Some newer OpenAI models reject `max_tokens` or a custom `temperature`. Pocket Tutor reads the error, drops that setting and retries, so there is nothing to configure.
 
-The free Nemotron model is served through NVIDIA, which [may keep prompts and replies to improve its models](https://vercel.com/ai-gateway/models/nemotron-3.5-lightning-free). That includes your selection and any code snippets sent with it. Use your own key or a local model for private work.
+Hosted models are operated by third parties, and some providers retain prompts and replies. The selection and any code snippets sent with it are included. Review your provider's data policy, or use a local model, for confidential work.
+
+**One provider, one key.** Image input uses the same endpoint and key as text. Only the model name differs. OpenAI and OpenRouter default to `gpt-4o-mini`, which accepts images. For any other provider, set `vision_model` (or `POCKET_TUTOR_VISION_MODEL`) to an image-capable model that the same provider offers. No second account or key is required.
 
 ## Use it
 
@@ -52,7 +54,7 @@ The free Nemotron model is served through NVIDIA, which [may keep prompts and re
 
 The box has four controls:
 
-- **The text line at the bottom** is for questions. If the answer didn't make sense, type what confuses you and press Enter. An empty Enter asks for the same thing again, simpler. It remembers your last four questions about that lookup.
+- **The text line at the bottom** is for questions. If the answer did not make sense, type what confuses you and press Enter. An empty Enter asks for the same thing again, simpler. It remembers your last four questions about that lookup.
 - **Explain in detail** opens a larger window with a full lesson of 1,200 to 2,000 words: an analogy, the steps, the maths with small numbers, a commented example, a comparison table and a few practice questions. It also lists the code it found and links to read more.
 - **Minimize** shrinks the box to a small "0". Click it to bring the box back.
 - **Close**, or press Esc.
@@ -66,13 +68,13 @@ echo "KeyError: 'user_id'" | pocket-tutor explain
 
 ## It finds your workspace for you
 
-You never say which project you mean. When you press the hotkey, Pocket Tutor looks at the window you are in:
+You do not need to say which project you mean. When you press the hotkey, Pocket Tutor looks at the window you are in:
 
 - **VS Code, Cursor, Windsurf, VSCodium:** it reads the project folder from the title bar and finds its path from the editor's recent folders. If the title shows no folder, it uses the folder that editor had open last.
 - **Terminals:** it reads the folder from the window title when the title shows one.
 - **Any other app:** no workspace, so it answers from the text, your earlier lookups and the web.
 
-With a workspace, the model gets a short overview (the project name, its dependencies and the start of the README) and snippets found with `git grep`, which includes Markdown notes and files you haven't committed. Answers point to `path:line`, which opens in your editor.
+With a workspace, the model gets a short overview (the project name, its dependencies and the start of the README) and snippets found with `git grep`, which includes Markdown notes and files you have not committed. Answers point to `path:line`, which opens in your editor.
 
 It also keeps a small graph of what you looked up before (idea names, one-sentence summaries, file paths), so a later answer can build on an earlier one. The graph lives in `%USERPROFILE%\.pocket-tutor\graph.json`. Choose **Forget saved context** in the tray menu to delete it.
 
@@ -88,7 +90,7 @@ pocket-tutor review             a short quiz on the things you keep looking up
 pocket-tutor explain --image shot.png "what is this?"
 ```
 
-`diff` drops secret files such as `.env` and masks keys before anything leaves your laptop. It only knows what is in the diff, so check its claims against the code. `review` uses the lookups saved in `~/.pocket-tutor/graph.json`. `--image` needs a model that reads images, such as gpt-4o-mini or Gemini. The free Nemotron model does not, and says so.
+`diff` drops secret files such as `.env` and masks keys before anything leaves your laptop. It only knows what is in the diff, so check its claims against the code. `review` uses the lookups saved in `~/.pocket-tutor/graph.json`. `--image` sends the picture to `vision_model`, on the same provider and key as text. If the selected model cannot read images, the command reports this.
 
 ## Math animations with ManimGL
 
@@ -113,13 +115,14 @@ After that, it runs when the model decides the selection is a formula or an equa
 
 ## Settings
 
-Everything is optional. The file is `%USERPROFILE%\.pocket-tutor\config.json` (see `config.example.json`):
+All settings are optional. The file is `%USERPROFILE%\.pocket-tutor\config.json` (see `config.example.json`):
 
 | Key | Default | What it does |
 |---|---|---|
 | `hotkey` | `CommandOrControl+Alt+Space` | Any [Electron accelerator](https://www.electronjs.org/docs/latest/api/accelerator) |
 | `provider` | the first key found | `vercel`, `openai`, `openrouter`, `gemini`, `groq`, `ollama` or `custom` |
-| `base_url`, `model`, `plan_model` | from the provider | Any OpenAI-compatible server. `plan_model` does the small planning step and can be a cheaper model. |
+| `base_url`, `model`, `plan_model` | from the provider | Any OpenAI-compatible server. `plan_model` handles the small planning step and can be a less expensive model. |
+| `vision_model` | `gpt-4o-mini` for OpenAI and OpenRouter, otherwise unset | Model used for `--image`. Same endpoint and key as `model`. |
 | `roots` | `["C:\\Projects"]` | Folders searched for the project named in the editor's title |
 | `max_snippets`, `web_results` | 6, 5 | How much context goes to the model |
 | `search_engine` | `brave` if a key is set, else `searxng` if a URL is set, else `duckduckgo` | Where web context comes from. See below. |
@@ -135,7 +138,7 @@ Web results only feed the answer, and only for short prose selections. Code is n
 | Engine | Set | Notes |
 |---|---|---|
 | DuckDuckGo | nothing | The default. No key. |
-| Brave | `BRAVE_API_KEY` | Has a free tier. |
+| Brave | `BRAVE_API_KEY` | Offers a free usage tier. |
 | SearXNG | `SEARXNG_URL` | Your own instance, with `json` listed under `search.formats` in its settings. |
 
 Set `search_engine` (or `POCKET_TUTOR_SEARCH`) to choose one explicitly. If the chosen engine fails, for example a wrong key or a used-up quota, that lookup falls back to DuckDuckGo.
@@ -154,7 +157,7 @@ Set `search_engine` (or `POCKET_TUTOR_SEARCH`) to choose one explicitly. If the 
 
 **It says no model is set up.** Run `pocket-tutor doctor`. It names what is missing.
 
-**Why are there no math animations?** Either you haven't run `pocket-tutor setup-visuals`, or the selection wasn't a formula. `pocket-tutor doctor` reports whether ManimGL is installed.
+**Why are there no math animations?** Either you have not run `pocket-tutor setup-visuals`, or the selection was not a formula. `pocket-tutor doctor` reports whether ManimGL is installed.
 
 ## Develop
 

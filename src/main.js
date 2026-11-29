@@ -387,7 +387,7 @@ async function grabSelection(terminal) {
 
 // ---- one lookup -----------------------------------------------------------------------------------
 
-const NO_MODEL = 'Pocket Tutor needs a model. Set a key (a free Vercel AI Gateway key works) or point it at any OpenAI-compatible server. Run pocket-tutor setup, or see the README.'
+const NO_MODEL = 'Pocket Tutor needs a model. Set an API key, or point it at any OpenAI-compatible server. Run pocket-tutor setup, or see the README.'
 
 async function lookup() {
   const id = ++run

@@ -119,3 +119,11 @@ test('commands: diff, explain --image and review work end to end against a serve
     assert.equal(r.code, 0, r.err); assert.match(r.out, /Why divide by the RMS\?/); assert.match(r.out, /Right\. Well done\./); assert.match(r.out, /1 of 1 right/)
   } finally { srv.close(); fs.rmSync(home, { recursive: true, force: true }); fs.rmSync(repo, { recursive: true, force: true }) }
 })
+
+test('vision: same provider and key; only the model name differs, and a setting overrides the preset', () => {
+  const openai = config.resolve({}, { OPENAI_API_KEY: 'k' })
+  assert.deepEqual([openai.vision_model, openai.base_url, openai.llm_key], ['gpt-4o-mini', 'https://api.openai.com/v1', 'k'])
+  assert.equal(config.resolve({}, { AI_GATEWAY_API_KEY: 'k' }).vision_model, '', 'no vision model unless the provider has a known one')
+  assert.equal(config.resolve({}, { AI_GATEWAY_API_KEY: 'k', POCKET_TUTOR_VISION_MODEL: 'some/vision-model' }).vision_model, 'some/vision-model')
+  assert.equal(config.resolve({ vision_model: 'm2' }, { OPENAI_API_KEY: 'k' }).vision_model, 'm2')
+})
