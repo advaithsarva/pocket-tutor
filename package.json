@@ -1,6 +1,6 @@
 {
   "name": "pocket-tutor",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Select any text, press a hotkey, get a plain-English explanation. Works with any OpenAI-compatible model, including local Ollama. Windows tray app plus a terminal command.",
   "main": "src/main.js",
   "scripts": {

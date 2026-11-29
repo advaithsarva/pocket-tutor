@@ -76,6 +76,20 @@ With a workspace, the model gets a short overview (the project name, its depende
 
 It also keeps a small graph of what you looked up before (idea names, one-sentence summaries, file paths), so a later answer can build on an earlier one. The graph lives in `%USERPROFILE%\.pocket-tutor\graph.json`. Choose **Forget saved context** in the tray menu to delete it.
 
+## In the terminal
+
+These work on any system, with the same model settings. No tray app is needed.
+
+```
+pocket-tutor setup              pick a model, paste a key, test it, save it
+pocket-tutor diff               explain your uncommitted changes and what could break
+pocket-tutor diff HEAD~1        the same for the last commit (any git diff arguments work)
+pocket-tutor review             a short quiz on the things you keep looking up
+pocket-tutor explain --image shot.png "what is this?"
+```
+
+`diff` drops secret files such as `.env` and masks keys before anything leaves your laptop. It only knows what is in the diff, so check its claims against the code. `review` uses the lookups saved in `~/.pocket-tutor/graph.json`. `--image` needs a model that reads images, such as gpt-4o-mini or Gemini. The free Nemotron model does not, and says so.
+
 ## Math animations with ManimGL
 
 For a formula, Pocket Tutor can draw a short animation: the formula is typeset, built piece by piece, and each part gets a colour and a plain-English note. It uses [ManimGL](https://github.com/3b1b/manim), the animation engine Grant Sanderson (3Blue1Brown) wrote for his videos. It is MIT licensed, and it is not the separate Manim Community Edition.
