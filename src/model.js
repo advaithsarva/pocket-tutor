@@ -98,6 +98,7 @@ function answerMessages(selection, where, snippets, web, notes = []) {
     ].join('\n') },
     { role: 'user', content: [
       `Window: ${whereLine(where)}`, '',
+      ...(where && where.profile ? [`Project overview:\n${where.profile}`, ''] : []),
       `Selected text:\n"""\n${selection.slice(0, MAX_SELECTION)}\n"""`, '',
       ...(snippets.length ? [`Their project files (code and notes; the first is usually where they selected from):\n${code}`, ''] : []),
       `Notes from their earlier lookups:\n${notes.length ? notes.join('\n') : '(none)'}`, '',

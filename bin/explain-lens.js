@@ -10,7 +10,7 @@ const { spawn } = require('child_process')
 const ROOT = path.join(__dirname, '..')
 const HELP = `Explain Lens: select any text, get a short explanation in plain English.
 
-  explain-lens                  start the tray app (Windows). Select text, press Ctrl+Shift+Space
+  explain-lens                  start the tray app (Windows). Select text, press Ctrl+Alt+Space
   explain-lens explain [text]   explain text here in the terminal; reads stdin if no text is given
   explain-lens doctor           check the model, web search, math animations and git
   explain-lens setup-visuals    optional: install ManimGL, which draws math animations
@@ -51,7 +51,7 @@ async function main() {
   // a detached Electron process, so the terminal is free again
   const child = spawn(require('electron'), [ROOT], { detached: true, stdio: 'ignore', windowsHide: false })
   child.unref()
-  console.log('Explain Lens is running in the system tray. Select text anywhere and press Ctrl+Shift+Space.')
+  console.log('Explain Lens is running in the system tray. Select text anywhere and press Ctrl+Alt+Space.')
 }
 
 main()

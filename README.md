@@ -1,6 +1,6 @@
 # Explain Lens
 
-Select text in any Windows app, press **Ctrl+Shift+Space**, and a small box opens at your cursor with a short explanation in plain English. It works on a word in a PDF, an error message in a terminal, a line of code in VS Code, a formula on a lecture slide: anything you can select and copy.
+An AI search box for your whole laptop. Press **Ctrl+Alt+Space** in any Windows app. If you have text selected, a small box opens at your cursor and explains it in plain English. If nothing is selected, the box opens as a question line, and you can ask anything. It works on a word in a PDF, an error message in a terminal, a line of code you didn't write, or a formula on a lecture slide. It is built for people who code with AI help and keep running into things they don't understand.
 
 It talks to any OpenAI-compatible model: OpenAI, OpenRouter, a free Nemotron key from Vercel, or a model on your own machine through Ollama (no key, and nothing leaves your laptop). There is also a terminal command, `explain-lens explain`, that works on macOS and Linux too.
 
@@ -45,8 +45,10 @@ The free Nemotron model is served through NVIDIA, which [may keep prompts and re
 ## Use it
 
 1. Select text anywhere.
-2. Press **Ctrl+Shift+Space**.
+2. Press **Ctrl+Alt+Space**.
 3. Read the answer. The box keeps the size it opened at, and a long answer scrolls.
+
+**To ask a question instead**, press the hotkey with nothing selected. The box opens with the cursor in a question line, and your question gets the same treatment as a selection: your project, your earlier lookups and the web.
 
 The box has four controls:
 
@@ -62,9 +64,15 @@ explain-lens explain "what is a mutex"
 echo "KeyError: 'user_id'" | explain-lens explain
 ```
 
-## Code, notes and earlier lookups
+## It finds your workspace for you
 
-When you select text in VS Code, Cursor, Windsurf or VSCodium, Explain Lens finds the project from the window title and searches it with `git grep`. That includes Markdown notes and files you haven't committed. It tells the model where your code uses the idea and points to `path:line`, which opens in the editor. In any other app it skips the code search.
+You never say which project you mean. When you press the hotkey, Explain Lens looks at the window you are in:
+
+- **VS Code, Cursor, Windsurf, VSCodium:** it reads the project folder from the title bar and finds its path from the editor's recent folders. If the title shows no folder, it uses the folder that editor had open last.
+- **Terminals:** it reads the folder from the window title when the title shows one.
+- **Any other app:** no workspace, so it answers from the text, your earlier lookups and the web.
+
+With a workspace, the model gets a short overview (the project name, its dependencies and the start of the README) and snippets found with `git grep`, which includes Markdown notes and files you haven't committed. Answers point to `path:line`, which opens in your editor.
 
 It also keeps a small graph of what you looked up before (idea names, one-sentence summaries, file paths), so a later answer can build on an earlier one. The graph lives in `%USERPROFILE%\.explain-lens\graph.json`. Choose **Forget saved context** in the tray menu to delete it.
 
@@ -95,7 +103,7 @@ Everything is optional. The file is `%USERPROFILE%\.explain-lens\config.json` (s
 
 | Key | Default | What it does |
 |---|---|---|
-| `hotkey` | `CommandOrControl+Shift+Space` | Any [Electron accelerator](https://www.electronjs.org/docs/latest/api/accelerator) |
+| `hotkey` | `CommandOrControl+Alt+Space` | Any [Electron accelerator](https://www.electronjs.org/docs/latest/api/accelerator) |
 | `provider` | the first key found | `vercel`, `openai`, `openrouter`, `gemini`, `groq`, `ollama` or `custom` |
 | `base_url`, `model`, `plan_model` | from the provider | Any OpenAI-compatible server. `plan_model` does the small planning step and can be a cheaper model. |
 | `roots` | `["C:\\Projects"]` | Folders searched for the project named in the editor's title |
@@ -125,6 +133,8 @@ Set `search_engine` (or `EXPLAIN_LENS_SEARCH`) to choose one explicitly. If the 
 **Can I use a local model?** Yes. Start Ollama, set `EXPLAIN_LENS_BASE_URL=http://localhost:11434/v1`, and set `EXPLAIN_LENS_MODEL` to a model you have pulled. No key is needed.
 
 **Does it run on macOS or Linux?** The tray app does not yet, because it uses Windows calls to find the active window and copy the selection. `explain-lens explain` runs anywhere Node runs.
+
+**Why Ctrl+Alt+Space?** Ctrl+Shift+Space is taken by VS Code's parameter hints and several input tools. Ctrl+Alt+Space is rarely bound. Pick your own with `hotkey`.
 
 **The hotkey does nothing.** Another app may already use it. The tray tooltip says so. Set a different `hotkey` and choose **Reload settings**.
 

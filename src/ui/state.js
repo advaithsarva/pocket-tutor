@@ -3,7 +3,7 @@
 // The box shows the explanation and nothing else: no sources, no searches, no model names.
 
 function fresh(id = 0) {
-  return { id, answer: '', busy: false, status: '', error: false, snippets: [], drawing: false, video: null, qa: [], asking: false }
+  return { id, answer: '', busy: false, status: '', error: false, snippets: [], drawing: false, video: null, qa: [], asking: false, ready: false }
 }
 
 function reduce(prev, s) {
@@ -13,8 +13,10 @@ function reduce(prev, s) {
     case 'blocked':
     case 'empty':
       return { ...st, status: s.message, error: s.phase === 'blocked', busy: false }
+    case 'ready':
+      return { ...st, ready: true, busy: false, error: false, status: '' }
     case 'start':
-      return { ...st, busy: true, error: false, status: 'Thinking…' }
+      return { ...st, ready: false, busy: true, error: false, status: 'Thinking…' }
     case 'sources':
       return { ...st, snippets: s.snippets || [] }
     case 'answer':

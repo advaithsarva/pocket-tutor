@@ -44,6 +44,47 @@ function parseWindow(app, title) {
   return { kind: browser ? 'browser' : 'app', app: a, label: page || a }
 }
 
+// ---- the workspace, found without asking ----------------------------------------------------------
+
+// Terminals often put the folder in the title (C:\Projects\app, PS C:\Projects\app>). Only a folder that exists counts.
+function terminalFolder(title) {
+  const m = /[A-Za-z]:\\[^"*?<>|\r\n]*/.exec(String(title || ''))
+  if (!m) return null
+  let p = m[0].replace(/[>\s]+$/, '')
+  while (p.length > 3) {
+    try { if (fs.statSync(p).isDirectory()) return p } catch { /* try the parent */ }
+    p = path.dirname(p)
+  }
+  return null
+}
+
+// The folder to search for the window you are in: the editor's project (from its title, else the folder it had open
+// last), or a terminal's current folder. null for other apps.
+function workspaceRoot(where, title, roots) {
+  if (where.kind === 'editor') return (where.folder && resolveFolder(where.folder, roots)) || (!where.folder ? editorFolders()[0] || null : null)
+  if (where.kind === 'terminal') return terminalFolder(title)
+  return null
+}
+
+// A few lines about the project, so the model knows what it is even when no snippet matches: the README's start,
+// package.json's name, description and dependencies, pyproject.toml's name. Masked like everything else.
+function profile(root) {
+  if (!root) return ''
+  const read = (f, n = 4000) => { try { return fs.readFileSync(path.join(root, f), 'utf8').slice(0, n) } catch { return '' } }
+  const out = [`Folder: ${path.basename(root)}`]
+  try {
+    const p = JSON.parse(read('package.json', 20000))
+    out.push(`package.json: ${[p.name, p.description].filter(Boolean).join(': ')}`)
+    const deps = Object.keys({ ...p.dependencies, ...p.devDependencies }).slice(0, 15)
+    if (deps.length) out.push(`Dependencies: ${deps.join(', ')}`)
+  } catch { /* no package.json */ }
+  const py = /^name\s*=\s*"([^"]+)"/m.exec(read('pyproject.toml'))
+  if (py) out.push(`Python project: ${py[1]}`)
+  const readme = read('README.md').split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 8).join(' ').slice(0, 500)
+  if (readme) out.push(`README: ${readme}`)
+  return mask(out.join('\n'))
+}
+
 // ---- folder name → path ---------------------------------------------------------------------------
 
 function fileUriToPath(uri) {
@@ -208,4 +249,4 @@ async function searchCode(root, terms, { exact = null, max = 6, openFile = null 
     withContext(root, h, exact && h.text.toLowerCase().includes(exact.toLowerCase()) ? 10 : 3))
 }
 
-module.exports = { parseWindow, cleanTitle, language, fileUriToPath, resolveFolder, scanRoots, parseGrep, pickHits, searchCode, submodulePaths, EDITORS, TERMINALS }
+module.exports = { terminalFolder, workspaceRoot, profile, parseWindow, cleanTitle, language, fileUriToPath, resolveFolder, scanRoots, parseGrep, pickHits, searchCode, submodulePaths, EDITORS, TERMINALS }

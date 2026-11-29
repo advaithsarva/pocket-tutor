@@ -24,7 +24,7 @@ const PROVIDERS = {
 }
 
 const DEFAULTS = {
-  hotkey: 'CommandOrControl+Shift+Space',
+  hotkey: 'CommandOrControl+Alt+Space',
   provider: 'vercel',
   ...PROVIDERS.vercel,
   // where to look for a project folder when the editor's title only gives its name

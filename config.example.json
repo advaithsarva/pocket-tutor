@@ -1,5 +1,5 @@
 {
-  "hotkey": "CommandOrControl+Shift+Space",
+  "hotkey": "CommandOrControl+Alt+Space",
   "provider": "vercel",
   "model": "nvidia/nemotron-3.5-lightning-free",
   "plan_model": "nvidia/nemotron-3.5-lightning-free",

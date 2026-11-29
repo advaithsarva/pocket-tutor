@@ -65,12 +65,13 @@ function Answer({ st, text = st.answer, busy = st.busy }) {
 // "I didn't understand": a follow-up question under the explanation. Enter sends it; an empty Enter asks for the
 // same thing again, simpler. The answers stream in as questions and answers under the explanation.
 function FollowUp({ st, view, disabled }) {
+  const first = view === 'box' && st.ready
   const [q, setQ] = useState('')
-  const send = () => { if (disabled || st.asking) return; lens.ask(q, view); setQ('') }
+  const send = () => { if (disabled || st.asking || (first && !q.trim())) return; lens.ask(q, view); setQ('') }
   return (
     <HStack gap={1} vAlign="center" paddingInline={3} paddingBlock={1}>
       <TextInput size="sm" label="Ask a follow-up" isLabelHidden width="100%" value={q} onChange={setQ} onEnter={send}
-        placeholder="Didn't get it? Ask here (Enter alone = explain simpler)" isDisabled={disabled || st.asking} />
+        placeholder={first ? 'Ask anything. It uses the project you are in.' : "Didn't get it? Ask here (Enter alone = explain simpler)"} hasAutoFocus={first} isDisabled={disabled || st.asking} />
       <IconButton size="sm" variant="ghost" label="Ask" icon={<Icon icon="chevronRight" />} isDisabled={disabled || st.asking} onClick={send} />
     </HStack>
   )
@@ -165,7 +166,7 @@ function Box() {
           {st.video && <video src={st.video} autoPlay loop muted playsInline style={{ width: '24rem', maxWidth: '100%', display: 'block' }} />}
         </VStack>
       </VStack>
-      <VStack ref={bottom} gap={0}><FollowUp st={st} view="box" disabled={!st.answer || st.busy} /></VStack>
+      <VStack ref={bottom} gap={0}><FollowUp st={st} view="box" disabled={!(st.ready || (st.answer && !st.busy))} /></VStack>
     </VStack>
   )
 }

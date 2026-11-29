@@ -25,6 +25,7 @@ const { openUrl, openInEditor } = require('./browser')
 const DOT = 48                               // minimized: a small "0" at the same spot
 let cfg = config.load()
 let native, popup, tray, detail
+let pending = null   // the window you pressed the hotkey in with nothing selected: the next question is asked about it
 let run = 0          // each hotkey press gets a number; work for an older press is dropped
 let current = null   // { root } of the latest lookup, for opening code links
 let minimized = null // the box's size before it was minimized
@@ -39,9 +40,13 @@ else app.whenReady().then(start)
 const log = (...a) => console.log('[lens]', ...a)
 
 function start() {
+  app.setAppUserModelId('explain-lens')   // groups the windows under one taskbar entry with the lens icon
   native = new Native(log)
   createPopup()
-  if (!SELFTEST) { createTray(); registerHotkey() }
+  if (!SELFTEST) {
+    createTray(); registerHotkey()
+    console.log(`Explain Lens is running in the system tray.\nSelect text and press ${cfg.hotkey} to explain it. Press it with nothing selected to ask anything.\nQuit from the tray icon, or press Ctrl+C here.\n`)
+  }
   ipcMain.on('open-url', (_e, url) => openUrl(url, cfg, shell))
   ipcMain.on('open-code', (_e, { file, line }) => current && openInEditor(current.root, file, line, shell))
   ipcMain.on('close', () => hide())
@@ -123,7 +128,7 @@ function registerHotkey() {
 
 function createPopup() {
   popup = new BrowserWindow({
-    width: BOX.minW, height: BOX.minH, show: false, frame: false, resizable: false, skipTaskbar: true, alwaysOnTop: true,
+    width: BOX.minW, height: BOX.minH, show: false, frame: false, icon: lensIcon(256), resizable: false, skipTaskbar: true, alwaysOnTop: true,
     minimizable: false, maximizable: false, fullscreenable: false, backgroundColor: '#000000', transparent: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
   })
@@ -188,7 +193,7 @@ function createDetail() {
   const w = Math.min(1180, area.width - 80), h = Math.min(Math.round(w * 0.62), area.height - 60)
   detail = new BrowserWindow({
     width: w, height: h, x: area.x + Math.round((area.width - w) / 2), y: area.y + Math.round((area.height - h) / 2),
-    show: false, frame: false, resizable: true, minWidth: 720, minHeight: 420, backgroundColor: '#000000', title: 'Explain Lens',
+    show: false, frame: false, icon: lensIcon(256), resizable: true, minWidth: 720, minHeight: 420, backgroundColor: '#000000', title: 'Explain Lens',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
   })
   detail.loadFile(path.join(__dirname, 'ui', 'popup.html'), { query: { view: 'detail' } })
@@ -239,6 +244,17 @@ async function openDetail() {
 // The question is masked like the selection, the model is told the explanation it gave, and the answer streams
 // back into the window it was asked in. One at a time per lookup; a new lookup drops it.
 async function ask({ question, view }) {
+  if (pending && view !== 'detail') {
+    const { id, where, title } = pending
+    pending = null
+    const text = mask(String(question || '')).trim().slice(0, model.MAX_SELECTION)
+    if (!text || id !== run) return
+    where.root = project.workspaceRoot(where, title, cfg.roots)
+    where.profile = project.profile(where.root)
+    current = { root: where.root || null }
+    send('state', { id, phase: 'start' })
+    return log(await explain(id, text, where))
+  }
   const L = last
   if (!L || L.asking || !cfg.llm_key) return
   const to = view === 'detail' ? sendDetail : (d) => send('state', d)
@@ -273,20 +289,31 @@ function throttled(fn, ms = 120) {
 let quitting = false
 app.on('before-quit', () => { quitting = true })
 
-// a 16×16 lens: ring with a handle, drawn into a BGRA bitmap so no image file is needed
-function lensIcon() {
-  const n = 16, buf = Buffer.alloc(n * n * 4)
+// the app icon: a white lens on a dark rounded square, drawn into a BGRA bitmap at any size so no image file is needed
+function lensIcon(n = 16) {
+  const buf = Buffer.alloc(n * n * 4)
+  const cx = n * 0.42, r = n * 0.26, w = Math.max(1.2, n * 0.075)
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const d = Math.hypot(x - 6.5, y - 6.5)
-    const ring = d > 3.6 && d < 5.6
-    const handle = x >= 10 && y >= 10 && Math.abs(x - y) <= 1
-    if (ring || handle) buf.set([0xf0, 0xe6, 0xe6, 0xff], (y * n + x) * 4)
+    // the dark rounded square
+    const dx = Math.max(Math.abs(x + 0.5 - n / 2) - (n / 2 - n * 0.2), 0), dy = Math.max(Math.abs(y + 0.5 - n / 2) - (n / 2 - n * 0.2), 0)
+    const inside = Math.hypot(dx, dy) <= n * 0.2
+    if (!inside) continue
+    let v = 0x14
+    // the ring and the handle, anti-aliased by distance
+    const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cx)
+    const ring = Math.max(0, Math.min(1, w / 2 + 0.5 - Math.abs(d - r)))
+    const t = ((x + 0.5 - cx) + (y + 0.5 - cx)) / Math.SQRT2 - r            // along the diagonal, from the ring outwards
+    const across = Math.abs((x + 0.5 - cx) - (y + 0.5 - cx)) / Math.SQRT2
+    const handle = t > -w * 0.2 && t < n * 0.26 ? Math.max(0, Math.min(1, w / 2 + 0.5 - across)) : 0
+    const a = Math.max(ring, handle)
+    v = Math.round(v + (0xf2 - v) * a)
+    buf.set([v, v, v, 0xff], (y * n + x) * 4)
   }
   return nativeImage.createFromBitmap(buf, { width: n, height: n })
 }
 
 function createTray() {
-  tray = new Tray(lensIcon())
+  tray = new Tray(lensIcon(32))
   tray.setToolTip(`Explain Lens: select text, then ${cfg.hotkey}`)
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: `Explain selection (${cfg.hotkey})`, enabled: false },
@@ -324,6 +351,8 @@ async function grabSelection(terminal) {
 
 // ---- one lookup -----------------------------------------------------------------------------------
 
+const NO_MODEL = 'Explain Lens needs a model. Set a key (a free Vercel AI Gateway key works) or point it at any OpenAI-compatible server. Run explain-lens doctor, or see the README.'
+
 async function lookup() {
   const id = ++run
   const fresh = () => id === run
@@ -338,18 +367,23 @@ async function lookup() {
     return show()
   }
 
+  pending = null
   const raw = await grabSelection(where.kind === 'terminal')
   if (!fresh()) return
   if (!raw) {
-    send('state', { id, phase: 'empty', message: 'Select some text first, then press the hotkey.' })
+    // nothing selected: the box opens as a question line, and what you type is explained like a selection
+    if (!cfg.llm_key) { send('state', { id, phase: 'empty', message: NO_MODEL }); return show() }
+    pending = { id, where, title: fg.title }
+    send('state', { id, phase: 'ready' })
     return show()
   }
   const selection = mask(raw).slice(0, model.MAX_SELECTION)
-  if (where.kind === 'editor') where.root = project.resolveFolder(where.folder, cfg.roots)
+  where.root = project.workspaceRoot(where, fg.title, cfg.roots)
+  where.profile = project.profile(where.root)
   current = { root: where.root || null }
 
   if (!cfg.llm_key) {
-    send('state', { id, phase: 'empty', message: 'Explain Lens needs a model. Set a key (a free Vercel AI Gateway key works) or point it at any OpenAI-compatible server. Run explain-lens doctor, or see the README.' })
+    send('state', { id, phase: 'empty', message: NO_MODEL })
     return show()
   }
   send('state', { id, phase: 'start' })
@@ -434,10 +468,10 @@ async function explain(id, selection, where) {
       if (spec && fresh()) video = `data:video/mp4;base64,${(await visual.render(spec)).toString('base64')}`
       drew = spec ? `formula clip with ${spec.parts.length} parts after ${tries} ${tries > 1 ? 'tries' : 'try'} at ${ms()}`
         : `no clip (${problems.map((p) => p.msg).join('; ').slice(0, 160) || 'no formula'})`
-    } catch (e) { drew = `picture failed: ${e.message}` }
+    } catch (e) { drew = `math clip failed: ${e.message}${/trampoline|canonicalize|ENOENT/i.test(e.message) ? ' (run explain-lens setup-visuals again: the Python environment was moved or is broken)' : ''}` }
     if (fresh()) { send('state', { id, phase: 'visual', video }); if (last && last.id === id) last.video = video }
   }
-  return `"${plan.concept}"${plan.fallback ? ' (simple plan)' : ''} · sources at ${tPlan} · web ${quick.web ? web.length : 'skipped'} · ${snippets.length} snippets · ${notes.length} notes · answer ${tAnswer} · ${drew}`
+  return `"${plan.concept}"${plan.fallback ? ' (simple plan)' : ''} | sources at ${tPlan} | web ${quick.web ? web.length : 'skipped'} | ${snippets.length} snippets | ${notes.length} notes | answer ${tAnswer} | ${drew}`
 }
 
 // what to look for in the project: the planner's words, or at least the idea's own name (notes and docs
