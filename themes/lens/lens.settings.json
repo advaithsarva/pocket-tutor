@@ -1,25 +1,8 @@
 {
   "name": "lens",
   "like": "neutral",
-  "mode": "dark-only",
+  "mode": "both",
   "settings": [
-    {
-      "thing": "--color-background-body",
-      "value": "#000000",
-      "source": "token"
-    },
-    {
-      "thing": "background-color",
-      "value": "#000000",
-      "source": "property",
-      "on": "app-shell"
-    },
-    {
-      "thing": "background-color",
-      "value": "#000000",
-      "source": "property",
-      "on": "layout-content"
-    },
     {
       "thing": "--color-text-primary",
       "value": "#ffffff",
@@ -27,11 +10,44 @@
       "mode": "dark"
     },
     {
-      "thing": "accent",
-      "value": "#ffffff",
+      "thing": "neutral",
+      "value": "#16161F",
       "source": "dial"
+    },
+    {
+      "thing": "accent",
+      "value": "#2547C9",
+      "source": "dial"
+    },
+    {
+      "thing": "corners",
+      "value": "square",
+      "source": "dial"
+    },
+    {
+      "thing": "font",
+      "value": "space-grotesk",
+      "source": "dial",
+      "on": "body"
+    },
+    {
+      "thing": "font",
+      "value": "space-grotesk",
+      "source": "dial",
+      "on": "heading"
+    },
+    {
+      "thing": "font",
+      "value": "geist-mono",
+      "source": "dial",
+      "on": "code"
+    },
+    {
+      "thing": "--radius-full",
+      "value": "0px",
+      "source": "token"
     }
   ],
   "lifted": [],
-  "palette": "c2394835a2611a7e0eb0326af9670670e73b4f51e064ea5f2f52c71793d4c4f5"
+  "palette": "703108e0c2ca765765937c9e1b2da1e7ef8d7e976a36fb7f80cbbefb20fea6d5"
 }

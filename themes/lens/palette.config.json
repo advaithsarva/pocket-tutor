@@ -5,19 +5,32 @@
     {
       "id": "accent",
       "name": "Accent",
-      "seed": "#ffffff",
+      "seed": "#2547c9",
+      "anchors": [
+        {
+          "mode": "light",
+          "stop": 40,
+          "color": "#2547c9",
+          "policy": "exact"
+        }
+      ]
+    },
+    {
+      "id": "neutral",
+      "name": "Neutral",
+      "seed": "#16161f",
       "kind": "neutral",
       "anchors": [
         {
           "mode": "light",
-          "stop": 95,
-          "color": "#ffffff",
+          "stop": 10,
+          "color": "#16161f",
           "policy": "exact"
         },
         {
           "mode": "dark",
-          "stop": 95,
-          "color": "#ffffff",
+          "stop": 10,
+          "color": "#16161f",
           "policy": "exact"
         }
       ]

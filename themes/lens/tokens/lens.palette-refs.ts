@@ -3,9 +3,12 @@
 // theme ships no shade it does not use.
 // prettier-ignore
 export const lensPaletteRefs = {
-  accent: {
-    light: {45: '#6a6a6a', 60: '#919191', 85: '#dddddd', 95: '#ffffff'},
-    dark: {30: '#474747', 95: '#ffffff'},
+  neutral: {
+    light: {0: '#000000', 5: '#0e0e14', 10: '#16161f', 30: '#45454f', 45: '#696975', 60: '#8f8f9b', 85: '#d4d4d9', 95: '#f0f0f3', 100: '#ffffff'},
+    dark: {5: '#0e0e14', 10: '#16161f', 15: '#20202a', 35: '#51515a', 65: '#9d9da7', 75: '#b8b8bf', 80: '#c6c6cc', 95: '#f0f0f2', 100: '#ffffff'},
   },
-  black: '#000000',
+  accent: {
+    light: {40: '#2547c9', 85: '#cad4ec'},
+    dark: {30: '#223d94', 70: '#85a8ff', 80: '#b7c6ea'},
+  },
 };

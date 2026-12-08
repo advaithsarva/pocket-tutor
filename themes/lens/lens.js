@@ -92,9 +92,9 @@ export const lensTheme = {
     "--_astryx-pre-tempo-duration-slow": "700ms",
     "--_astryx-pre-tempo-duration-slow-max": "935ms",
     "--_astryx-motion-tempo": "1",
-    "--font-family-body": "Figtree, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
-    "--font-family-heading": "Figtree, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
-    "--font-family-code": "ui-monospace, \"SF Mono\", Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
+    "--font-family-body": "\"Space Grotesk\", system-ui, sans-serif",
+    "--font-family-heading": "\"Space Grotesk\", system-ui, sans-serif",
+    "--font-family-code": "\"Geist Mono\", ui-monospace, monospace",
     "--color-syntax-keyword": "light-dark(#6b187c, #efa8ff)",
     "--color-syntax-string": "light-dark(#0b5615, #a4d6a3)",
     "--color-syntax-comment": "light-dark(#525252, #b9b9b9)",
@@ -114,24 +114,24 @@ export const lensTheme = {
     "--color-syntax-diff-header": "transparent",
     "--color-syntax-added-marker": "var(--color-syntax-punctuation)",
     "--color-syntax-removed-marker": "var(--color-syntax-punctuation)",
-    "--color-background-surface": "light-dark(#ffffff, #262626)",
-    "--color-background-body": "light-dark(#f1f1f1, #000000)",
-    "--color-background-card": "light-dark(#ffffff, #1b1b1b)",
-    "--color-background-popover": "light-dark(#ffffff, #1b1b1b)",
-    "--color-background-muted": "light-dark(#f1f1f1, #1b1b1b)",
-    "--color-accent": "light-dark(#ffffff, #ffffff)",
-    "--color-accent-muted": "light-dark(#dddddd, #474747)",
+    "--color-background-surface": "light-dark(#ffffff, #20202a)",
+    "--color-background-body": "light-dark(#f0f0f3, #16161f)",
+    "--color-background-card": "light-dark(#ffffff, #16161f)",
+    "--color-background-popover": "light-dark(#ffffff, #16161f)",
+    "--color-background-muted": "light-dark(#f0f0f3, #16161f)",
+    "--color-accent": "light-dark(#2547c9, #85a8ff)",
+    "--color-accent-muted": "light-dark(#cad4ec, #223d94)",
     "--color-neutral": "light-dark(#0000000F, #ffffff1A)",
     "--color-overlay": "light-dark(#00000080, #000000CC)",
-    "--color-overlay-hover": "light-dark(#0000000D, #ffffff0D)",
-    "--color-overlay-pressed": "light-dark(#0000001A, #ffffff1A)",
+    "--color-overlay-hover": "light-dark(#0000000d, #ffffff0d)",
+    "--color-overlay-pressed": "light-dark(#0000001a, #ffffff1a)",
     "--color-text-primary": "light-dark(#000000, #ffffff)",
-    "--color-text-secondary": "light-dark(#474747, #9e9e9e)",
-    "--color-text-disabled": "light-dark(#919191, #525252)",
-    "--color-text-accent": "light-dark(#6a6a6a, #ffffff)",
-    "--color-on-dark": "#ffffff",
-    "--color-on-light": "#111111",
-    "--color-on-accent": "light-dark(#000000, #000000)",
+    "--color-text-secondary": "light-dark(#45454f, #9d9da7)",
+    "--color-text-disabled": "light-dark(#8f8f9b, #51515a)",
+    "--color-text-accent": "light-dark(#2547c9, #b7c6ea)",
+    "--color-on-dark": "light-dark(#ffffff, #ffffff)",
+    "--color-on-light": "light-dark(#0e0e14, #0e0e14)",
+    "--color-on-accent": "light-dark(#ffffff, #0e0e14)",
     "--color-on-success": "light-dark(#ffffff, #111111)",
     "--color-on-error": "light-dark(#ffffff, #111111)",
     "--color-on-warning": "#111111",
@@ -146,19 +146,19 @@ export const lensTheme = {
     "--color-on-success-muted": "light-dark(#00490b, #90ca90)",
     "--color-on-warning-muted": "light-dark(#4b3900, #eec448)",
     "--color-on-error-muted": "light-dark(#76000c, #ffaea7)",
-    "--color-icon-accent": "light-dark(#6a6a6a, #ffffff)",
+    "--color-icon-accent": "light-dark(#2547c9, #b7c6ea)",
     "--color-icon-primary": "light-dark(#000000, #ffffff)",
-    "--color-icon-secondary": "light-dark(#6a6a6a, #9e9e9e)",
-    "--color-icon-disabled": "light-dark(#919191, #525252)",
+    "--color-icon-secondary": "light-dark(#696975, #9d9da7)",
+    "--color-icon-disabled": "light-dark(#8f8f9b, #51515a)",
     "--color-success": "light-dark(#198100, #64af4c)",
     "--color-warning": "#ffce2f",
     "--color-error": "light-dark(#c9303a, #ff705d)",
     "--color-success-muted": "light-dark(#bce0bb, #90ca903D)",
     "--color-error-muted": "light-dark(#ffc4be, #ff98903D)",
     "--color-warning-muted": "light-dark(#fae19e, #e2b6233D)",
-    "--color-border": "light-dark(#00000014, #ffffff1A)",
-    "--color-border-emphasized": "light-dark(#d4d4d4, #525252)",
-    "--color-skeleton": "light-dark(#d4d4d4, #525252)",
+    "--color-border": "light-dark(#00000014, #ffffff1a)",
+    "--color-border-emphasized": "light-dark(#d4d4d9, #51515a)",
+    "--color-skeleton": "light-dark(#d4d4d9, #51515a)",
     "--color-shadow": "light-dark(#0000001A, #0000004D)",
     "--color-tint-hover": "light-dark(#000000, #ffffff)",
     "--color-background-red": "light-dark(#ffc4be, #5b2b28)",
@@ -202,12 +202,12 @@ export const lensTheme = {
     "--color-icon-gray": "light-dark(#474747, #9e9e9e)",
     "--color-text-gray": "light-dark(#1b1b1b, #d4d4d4)",
     "--radius-none": "0px",
-    "--radius-inner": "0.375rem",
-    "--radius-element": "0.625rem",
-    "--radius-container": "0.75rem",
-    "--radius-page": "1.75rem",
-    "--radius-chat": "28px",
-    "--radius-full": "9999px",
+    "--radius-inner": "0px",
+    "--radius-element": "0px",
+    "--radius-container": "0px",
+    "--radius-page": "0px",
+    "--radius-chat": "var(--radius-container)",
+    "--radius-full": "0px",
     "--shadow-low": "0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 25%)), 0 4px 8px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 40%)), inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 8%))",
     "--shadow-med": "0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 35%)), 0 4px 12px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 50%)), inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 12%))",
     "--shadow-high": "0 4px 6px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 50%)), 0 12px 24px light-dark(oklch(0 0 0 / 15%), oklch(0 0 0 / 70%)), inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 15%))",
@@ -216,7 +216,8 @@ export const lensTheme = {
     "--shadow-inset-success": "inset 0px 0px 0px 2px #2f7d334D",
     "--shadow-inset-warning": "inset 0px 0px 0px 2px #f8d36a4D",
     "--shadow-inset-error": "inset 0px 0px 0px 2px #de47454D",
-    "--focus-outline-color": "light-dark(#919191, #ffffff)"
+    "--color-background-inverted": "light-dark(#16161f, #f0f0f2)",
+    "--focus-outline-color": "light-dark(#2547c9, #85a8ff)"
   },
   localTokens: {
     "--astryx-theme-neutral-color-status-fill-accent": "light-dark(#0074e2, #6d9cfe)"
@@ -323,22 +324,22 @@ export const lensTheme = {
     },
     "item": {
       "selected": {
-        "--color-text-secondary": "light-dark(#474747, #c6c6c6)"
+        "--color-text-secondary": "light-dark(#45454f, #c6c6cc)"
       }
     },
     "tree-list-item": {
       "selected": {
-        "--color-text-secondary": "light-dark(#474747, #c6c6c6)"
+        "--color-text-secondary": "light-dark(#45454f, #c6c6cc)"
       }
     },
     "file-input": {
       "mode:dropzone": {
-        "--color-text-secondary": "light-dark(#474747, #c6c6c6)"
+        "--color-text-secondary": "light-dark(#45454f, #c6c6cc)"
       }
     },
     "citation": {
       "variant:number": {
-        "--color-text-secondary": "light-dark(#474747, #c6c6c6)"
+        "--color-text-secondary": "light-dark(#45454f, #c6c6cc)"
       }
     },
     "button": {
@@ -400,7 +401,7 @@ export const lensTheme = {
     },
     "segmented-control-item": {
       "base": {
-        "--color-text-secondary": "light-dark(#6a6a6a, #c6c6c6)"
+        "--color-text-secondary": "light-dark(#45454f, #c6c6cc)"
       },
       "size:sm": {
         "height": "calc(var(--size-element-sm) - 8px)"
@@ -438,112 +439,36 @@ export const lensTheme = {
         "padding": "var(--spacing-3)"
       },
       "variant:blue": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(#45454f, #b8b8bf)"
       },
       "variant:cyan": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(#45454f, #b8b8bf)"
       },
       "variant:green": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(#45454f, #b8b8bf)"
       },
       "variant:orange": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(#45454f, #b8b8bf)"
       },
       "variant:pink": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(#45454f, #b8b8bf)"
       },
       "variant:purple": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(#45454f, #b8b8bf)"
       },
       "variant:red": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(#45454f, #b8b8bf)"
       },
       "variant:teal": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(#45454f, #b8b8bf)"
       },
       "variant:yellow": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(#45454f, #b8b8bf)"
       }
     },
     "section": {
       "base": {
         "padding": "var(--spacing-3)"
-      }
-    },
-    "app-shell": {
-      "base": {},
-      "variant:wash": {
-        "@dark": {
-          "backgroundColor": "#000000"
-        }
-      },
-      "variant:surface": {
-        "@dark": {
-          "backgroundColor": "#000000"
-        }
-      },
-      "variant:section": {
-        "@dark": {
-          "backgroundColor": "#000000"
-        }
-      },
-      "variant:elevated": {
-        "@dark": {
-          "backgroundColor": "#000000"
-        }
-      }
-    },
-    "app-shell-header": {
-      "base": {},
-      "variant:wash": {
-        "@dark": {
-          "backgroundColor": "#000000"
-        }
-      },
-      "variant:surface": {
-        "@dark": {
-          "backgroundColor": "#000000"
-        }
-      },
-      "variant:section": {
-        "@dark": {
-          "backgroundColor": "#000000"
-        }
-      },
-      "variant:elevated": {
-        "@dark": {
-          "backgroundColor": "#000000"
-        }
-      }
-    },
-    "app-shell-sidenav": {
-      "base": {},
-      "variant:wash": {
-        "@dark": {
-          "backgroundColor": "#000000"
-        }
-      },
-      "variant:surface": {
-        "@dark": {
-          "backgroundColor": "#000000"
-        }
-      },
-      "variant:section": {
-        "@dark": {
-          "backgroundColor": "#000000"
-        }
-      },
-      "variant:elevated": {
-        "@dark": {
-          "backgroundColor": "#000000"
-        }
-      }
-    },
-    "layout-content": {
-      "base": {
-        "@dark": {
-          "backgroundColor": "#000000"
-        }
       }
     }
   },
@@ -597,20 +522,20 @@ export const lensTheme = {
         "ratio": 1.2
       },
       "body": {
-        "family": "Figtree",
-        "fallbacks": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
+        "family": "Space Grotesk",
+        "fallbacks": "system-ui, sans-serif"
       },
       "heading": {
-        "family": "Figtree",
-        "fallbacks": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+        "family": "Space Grotesk",
+        "fallbacks": "system-ui, sans-serif",
         "weights": {
           "3": "bold",
           "4": "bold"
         }
       },
       "code": {
-        "family": "ui-monospace",
-        "fallbacks": "\"SF Mono\", Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace"
+        "family": "Geist Mono",
+        "fallbacks": "ui-monospace, monospace"
       }
     },
     "motion": {
@@ -624,4 +549,3 @@ export const lensTheme = {
 };
 
 export { themeIcons };
-export const colorModes = ["dark"];

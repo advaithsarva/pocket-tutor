@@ -11,4 +11,3 @@ import type { DefinedTheme } from '@astryxdesign/core/theme';
 import type { IconRegistry } from '@astryxdesign/core/Icon';
 export declare const themeIcons: IconRegistry;
 export declare const lensTheme: DefinedTheme;
-export declare const colorModes: readonly ["dark"];
