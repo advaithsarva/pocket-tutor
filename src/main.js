@@ -364,15 +364,19 @@ function createTray() {
 // ---- the selection --------------------------------------------------------------------------------
 
 // Copy what is selected in the window you were in, without losing what was on your clipboard.
+// → { text, file }: the selected text, or the path of a file selected in File Explorer.
 async function grabSelection(terminal) {
   const saved = { text: clipboard.readText(), html: clipboard.readHTML(), image: clipboard.readImage() }
   clipboard.clear()
-  let text = ''
+  let text = '', file = ''
   try {
     await native.copy(terminal)
-    for (let i = 0; i < 20 && !text; i++) {           // apps take a moment to fill the clipboard
+    for (let i = 0; i < 20 && !text && !file; i++) {  // apps take a moment to fill the clipboard
       await new Promise((r) => setTimeout(r, 40))
       text = clipboard.readText()
+      // File Explorer copies a file as a file, not as text; Windows also offers its path as FileNameW.
+      // shortcut: with several files selected only the first is read; read CF_HDROP if people ask for more.
+      if (!text) file = clipboard.readBuffer('FileNameW').toString('ucs2').replace(/\0[\s\S]*$/, '')
     }
   } finally {
     const restore = {}
@@ -382,7 +386,8 @@ async function grabSelection(terminal) {
     if (Object.keys(restore).length) clipboard.write(restore)
     else clipboard.clear()
   }
-  return text.trim()
+  text = text.trim()
+  return { text, file: file || project.filePath(text) }
 }
 
 // ---- one lookup -----------------------------------------------------------------------------------
@@ -404,8 +409,18 @@ async function lookup() {
   }
 
   pending = null
-  const raw = await grabSelection(where.kind === 'terminal')
+  let { text: raw, file } = await grabSelection(where.kind === 'terminal')
   if (!fresh()) return
+  if (file) {
+    // a whole file: explain everything in it, searching the repository it sits in
+    const whole = project.readWholeFile(file, model.MAX_FILE)
+    if (!whole) {
+      send('state', { id, phase: 'blocked', message: `Pocket Tutor doesn't read ${path.basename(file)}: it is a folder, a secret file, a binary file, or could not be opened.` })
+      return show()
+    }
+    raw = whole.text.trim() || '(empty file)'
+    Object.assign(where, { wholeFile: true, file: path.basename(file), language: project.language(file), truncated: whole.truncated, path: file })
+  }
   if (!raw) {
     // nothing selected: the box opens as a question line, and what you type is explained like a selection
     if (!cfg.llm_key) { send('state', { id, phase: 'empty', message: NO_MODEL }); return show() }
@@ -413,8 +428,8 @@ async function lookup() {
     send('state', { id, phase: 'ready' })
     return show()
   }
-  const selection = mask(raw).slice(0, model.MAX_SELECTION)
-  where.root = project.workspaceRoot(where, fg.title, cfg.roots)
+  const selection = mask(raw).slice(0, where.wholeFile ? model.MAX_FILE : model.MAX_SELECTION)
+  where.root = where.wholeFile ? project.gitRoot(where.path) : project.workspaceRoot(where, fg.title, cfg.roots)
   where.profile = project.profile(where.root)
   current = { root: where.root || null }
 
@@ -472,7 +487,7 @@ async function explain(id, selection, where) {
   // the planner has almost always finished by now; the box never waits more than 1.5 s more for it
   const plan = (await Promise.race([planP, new Promise((res) => setTimeout(() => res(null), 1500))])) || quick
   if (!fresh()) return 'dropped after plan'
-  const wantsPicture = plan.math && cfg.visuals && visual.available()
+  const wantsPicture = plan.math && !where.wholeFile && cfg.visuals && visual.available()
   last = { id, selection, where, plan, snippets, web, notes, video: null, detail: null, answer, qa: { box: [], detail: [] }, asking: false }
   if (plan === quick) planP.then((p) => { if (last && last.id === id) last.plan = p })
   send('state', { id, phase: 'done', drawing: wantsPicture })

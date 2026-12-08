@@ -39,3 +39,35 @@ test('ready: with nothing selected the box waits for a question; the next lookup
   assert.equal(st.ready, false); assert.equal(st.busy, true)
   assert.equal(ui.reduce(st, { id: 4, phase: 'ready' }).answer, '')
 })
+
+test('whole file: a picked file is read whole, but never a secret, a binary or a folder', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lens-file-'))
+  const code = path.join(dir, 'app.py'); fs.writeFileSync(code, 'def main():\n    print("hi")\n')
+  fs.writeFileSync(path.join(dir, '.env'), 'KEY=1'); fs.writeFileSync(path.join(dir, 'img.png'), Buffer.from([137, 80, 0, 1]))
+  assert.deepEqual(project.readWholeFile(code, 100), { text: 'def main():\n    print("hi")\n', truncated: false })
+  assert.equal(project.readWholeFile(code, 5).truncated, true)
+  assert.equal(project.readWholeFile(code, 5).text, 'def m')
+  assert.equal(project.readWholeFile(path.join(dir, '.env'), 100), null)
+  assert.equal(project.readWholeFile(path.join(dir, 'img.png'), 100), null)
+  assert.equal(project.readWholeFile(dir, 100), null)
+  // a selected path counts only when it is one line naming a file that exists
+  assert.equal(project.filePath(`"${code}"`), code)
+  assert.equal(project.filePath(dir), null)
+  assert.equal(project.filePath(`${code}\nmore`), null)
+  assert.equal(project.filePath('app.py'), null)
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
+test('whole file: the prompt asks for every part, and none of the file goes to web search', () => {
+  const where = { label: 'Downloads', wholeFile: true, file: 'app.py', language: 'Python' }
+  const text = 'def load_data(path):\n    return open(path).read()\n'
+  const big = 'x'.repeat(model.MAX_SELECTION + 10)
+  const msgs = model.answerMessages(big, where, [], [], [])
+  assert.match(msgs[0].content, /whole file app\.py/)
+  assert.ok(msgs[1].content.includes(big), 'a file is not cut at the selection limit')
+  assert.match(model.detailMessages(text, where, [], [], [])[0].content, /every function, class or section/)
+  const q = model.quickPlan(text, where)
+  assert.equal(q.concept, 'app.py'); assert.equal(q.web, false); assert.equal(q.query, '')
+  assert.equal(model.parsePlan('{"concept":"loader","web":true,"query":"load_data python"}', text, where).query, '')
+  assert.equal(model.fallbackPlan(text, where).query, '')
+})

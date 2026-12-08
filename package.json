@@ -1,6 +1,6 @@
 {
   "name": "pocket-tutor",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Select any text, press a hotkey, get a plain-English explanation. Works with any OpenAI-compatible model, including local Ollama. Windows tray app plus a terminal command.",
   "main": "src/main.js",
   "scripts": {
@@ -13,11 +13,13 @@
     "prepublishOnly": "npm run build && npm test"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2",
     "@astryxdesign/cli": "0.7.17",
     "@astryxdesign/core": "0.7.17",
     "@astryxdesign/theme-neutral": "0.7.17",
+    "@fontsource/geist-mono": "^5.3.0",
+    "@fontsource/space-grotesk": "^5.3.0",
     "@stylexjs/stylex": "0.19.2",
+    "esbuild": "^0.28.2",
     "katex": "0.19.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"

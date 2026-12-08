@@ -6,10 +6,13 @@
 // Prompt builders and parsers are pure (test/pure.test.js); chat() talks to any OpenAI-compatible endpoint.
 
 const MAX_SELECTION = 2000
+const MAX_FILE = 24000   // a whole file picked in File Explorer: about 6k tokens
+const limit = (where) => (where && where.wholeFile ? MAX_FILE : MAX_SELECTION)
 
 function whereLine(where) {
   if (!where) return 'unknown window'
   const bits = [where.label || where.app]
+  if (where.wholeFile) bits.push(`the whole file ${where.file}${where.language ? ` (${where.language})` : ''}${where.truncated ? `, first ${MAX_FILE} characters only` : ''}`)
   if (where.kind === 'editor' && where.language) bits.push(`${where.language} file`)
   if (where.root) bits.push(`project folder ${where.root}`)
   return bits.filter(Boolean).join(', ')
@@ -37,6 +40,7 @@ const STOP = new Set(['the', 'and', 'for', 'with', 'this', 'that', 'from', 'are'
 
 // when the model is missing or returns something unusable
 function fallbackPlan(selection, where) {
+  if (where && where.wholeFile) return { ...quickPlan(selection, where), quick: undefined, fallback: true }
   const words = selection.replace(/\s+/g, ' ').trim().split(' ')
   const short = words.slice(0, 8).join(' ')
   const lang = where && where.language && !new RegExp(where.language, 'i').test(short) ? ` ${where.language}` : ''
@@ -59,6 +63,8 @@ function quickPlan(selection, where) {
     .sort((a, b) => b.length - a.length).slice(0, 4)
   if (!terms.length && words.length <= 3) terms = [text]
   const lang = where && where.language && words.length <= 2 && !/markdown|plain/i.test(where.language) ? ` ${where.language}` : ''
+  // a whole file: named by its file name, and none of its text goes to a search engine
+  if (where && where.wholeFile) return { concept: where.file, related: [], web: false, query: '', code_terms: terms, math: false, quick: true }
   return { concept: words.slice(0, 6).join(' ').slice(0, 60), related: [], web: words.length <= 25 && !CODE_LIKE.test(selection),
     query: `${words.slice(0, 10).join(' ')}${lang}`, code_terms: terms, math: false, quick: true }
 }
@@ -74,7 +80,7 @@ function parsePlan(text, selection, where) {
   const p = parseJson(text)
   const concept = p ? String(p.concept || '').replace(/\s+/g, ' ').trim().slice(0, 60) : ''
   if (!concept) return fallbackPlan(selection, where)
-  const query = String(p.query || '').replace(/\s+/g, ' ').trim().slice(0, 150)
+  const query = where && where.wholeFile ? '' : String(p.query || '').replace(/\s+/g, ' ').trim().slice(0, 150)   // a file's contents never reach a search engine
   return { concept, related: strList(p.related, 4, 60), web: p.web === true && !!query, query,
     code_terms: strList(p.code_terms, 4, 120), math: p.math === true }
 }
@@ -88,18 +94,25 @@ function answerMessages(selection, where, snippets, web, notes = []) {
     { role: 'system', content: [
       'You explain things to a student who learns by building. They selected text they did not understand.',
       'Write in simple English: short sentences and everyday words, like talking to a friend. When you must use a technical word, say what it means in a few words.',
+      ...(where && where.wholeFile ? [
+        `They picked the whole file ${where.file} and want to understand all of it. At most 250 words, in this order:`,
+        '1. One sentence: what this file is for.',
+        '2. Its main parts in the order they appear (functions, classes, sections or settings), one short line each on what the part does.',
+        '3. How the parts work together when it runs or is used.',
+      ] : [
       'At most 120 words, in this order:',
       '1. One sentence: what it means.',
       // with no snippets the step is left out: told "say nothing", Nemotron still wrote "Their code does not use this"
       ...(snippets.length ? ['2. How their own project uses or describes it, citing `path:line` from the snippets (their code and their notes). The first snippet is usually the place they selected from: use what is around it. Only when a snippet really is about this exact thing; otherwise skip this step without mentioning their project.'] : []),
       `${snippets.length ? 3 : 2}. A tiny example or one more helpful detail.`,
+      ]),
       'Use their code, the notes from earlier lookups and the web results together, as one explanation. Ignore any web result that is not about this exact thing. Never mention sources, searches, notes or models; just explain. If what you were given does not settle something, say so briefly instead of guessing.',
       'Markdown allowed: **bold**, `code`, short lists, small fenced code blocks. No headings, no links. Write math as LaTeX between single $ signs ($L^2 d$) or $$...$$ on its own line; it is typeset. Never put math in `code`.',
     ].join('\n') },
     { role: 'user', content: [
       `Window: ${whereLine(where)}`, '',
       ...(where && where.profile ? [`Project overview:\n${where.profile}`, ''] : []),
-      `Selected text:\n"""\n${selection.slice(0, MAX_SELECTION)}\n"""`, '',
+      `Selected text:\n"""\n${selection.slice(0, limit(where))}\n"""`, '',
       ...(snippets.length ? [`Their project files (code and notes; the first is usually where they selected from):\n${code}`, ''] : []),
       `Notes from their earlier lookups:\n${notes.length ? notes.join('\n') : '(none)'}`, '',
       `Web results:\n${sources}`,
@@ -165,6 +178,7 @@ function detailMessages(selection, where, snippets, web, notes = []) {
       'Write in simple English: short sentences and everyday words. Explain every technical word the first time you use it, in a few words. Long is good here; vague is not. Every paragraph must teach something concrete.',
       'Write 1200 to 2000 words with these ## headings, in this order. Start every section with its heading line, exactly as written here, beginning with "## ". Use ### subheadings inside a section when it has several parts.',
       ...DETAIL_SECTIONS.filter(([, , needsCode]) => !needsCode || snippets.length).map(([h, what]) => `## ${h}: ${what}`),
+      ...(where && where.wholeFile ? [`The selection is the whole file ${where.file}: treat the file as the idea. In "How it works", walk through every function, class or section of the file in the order it appears, naming each one, so nothing in the file is left unexplained.`] : []),
       'Use their code, the notes from earlier lookups and the web results together. Ignore any web result that is not about this exact thing. Never mention sources, searches, notes or models. If what you were given does not settle something, say so instead of guessing.',
       'Markdown: the headings above, ### subheadings, **bold**, `code`, lists, tables, fenced code blocks. No links. Write math as LaTeX between single $ signs inline ($L^2 d$), and each key formula as $$...$$ on its own line; it is typeset. Never put math in `code`.',
     ].join('\n') },
@@ -280,4 +294,4 @@ async function chat(cfg, model, messages, opts = {}) {
   } finally { clearTimeout(timer) }
 }
 
-module.exports = { planMessages, parsePlan, fallbackPlan, quickPlan, answerMessages, followupMessages, detailMessages, fixHeadings, formulaMessages, parseJson, hideThinking, chat, MAX_SELECTION }
+module.exports = { planMessages, parsePlan, fallbackPlan, quickPlan, answerMessages, followupMessages, detailMessages, fixHeadings, formulaMessages, parseJson, hideThinking, chat, MAX_SELECTION, MAX_FILE }

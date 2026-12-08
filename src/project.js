@@ -249,4 +249,41 @@ async function searchCode(root, terms, { exact = null, max = 6, openFile = null 
     withContext(root, h, exact && h.text.toLowerCase().includes(exact.toLowerCase()) ? 10 : 3))
 }
 
-module.exports = { terminalFolder, workspaceRoot, profile, parseWindow, cleanTitle, language, fileUriToPath, resolveFolder, scanRoots, parseGrep, pickHits, searchCode, submodulePaths, EDITORS, TERMINALS }
+// ---- a whole file, picked in File Explorer or selected as its path ----------------------------------
+
+// A selection that is just the full path of an existing file ("C:\app\main.py", as Copy Path gives it) → that path
+function filePath(text) {
+  const t = String(text || '').trim().replace(/^["']|["']$/g, '')
+  if (/[\r\n]/.test(t) || !path.isAbsolute(t)) return null
+  try { return fs.statSync(t).isFile() ? t : null } catch { return null }
+}
+
+// The file's text, at most `max` characters, masked later like any selection.
+// null for secret files (.env, keys), binaries and anything unreadable.
+function readWholeFile(file, max) {
+  if (!file || secretFile(file)) return null
+  try {
+    const st = fs.statSync(file)
+    if (!st.isFile()) return null
+    const size = st.size
+    const buf = Buffer.alloc(Math.min(size, max * 4))
+    const fd = fs.openSync(file, 'r')
+    try { fs.readSync(fd, buf, 0, buf.length, 0) } finally { fs.closeSync(fd) }
+    if (buf.includes(0)) return null                       // a NUL byte: not text
+    const text = buf.toString('utf8')
+    return { text: text.slice(0, max), truncated: text.length > max || size > buf.length }
+  } catch { return null }
+}
+
+// The repository a file sits in, so its project can be searched like an editor's; null outside git
+function gitRoot(file) {
+  let dir = path.dirname(file)
+  for (;;) {
+    if (fs.existsSync(path.join(dir, '.git'))) return dir
+    const up = path.dirname(dir)
+    if (up === dir) return null
+    dir = up
+  }
+}
+
+module.exports = { terminalFolder, workspaceRoot, profile, parseWindow, cleanTitle, language, fileUriToPath, resolveFolder, scanRoots, parseGrep, pickHits, searchCode, submodulePaths, filePath, readWholeFile, gitRoot, EDITORS, TERMINALS }

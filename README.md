@@ -56,6 +56,8 @@ Hosted models are operated by third parties, and some providers retain prompts a
 2. Press **Ctrl+Alt+Space**.
 3. Read the answer. The box keeps the size it opened at, and a long answer scrolls.
 
+**To explain a whole file**, select it in File Explorer (or select its full path as text, for example after VS Code's Copy Path) and press the hotkey. The box explains what the file is for, its main parts in order and how they fit together; **Explain in detail** walks through every function or section. Up to 24,000 characters are read. Folders, binary files and secret files such as `.env` are refused, and nothing from the file goes to a web search. With several files selected, only the first is read.
+
 **To ask a question instead**, press the hotkey with nothing selected. The box opens with the cursor in a question line, and your question gets the same treatment as a selection: your project, your earlier lookups and the web.
 
 The box has four controls:
